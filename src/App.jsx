@@ -16,6 +16,9 @@ const query = `{
 }`
 
 const github = 'https://github.com/Davelong2509'
+// Reuse the existing public Formspree endpoint from the original Contact component.
+const originalContactEndpoint = "https://formspree.io/f/mwpolkno"
+const originalContactEmail = "mailto:davidetalong@gmail.com"
 const nav = [['projects', 'Work'], ['about', 'About'], ['skills', 'Skills'], ['contact', 'Contact']]
 const list = (value) => Array.isArray(value) ? value.filter(Boolean) : []
 
@@ -63,15 +66,21 @@ function Links({ items }) {
 function ContactForm({ endpoint }) {
   const [status, setStatus] = useState({ type: '', message: '' })
   const [sending, setSending] = useState(false)
-  const action = safeLink(endpoint)
-  if (!action?.startsWith('https:')) return <div className="contact-empty"><p>Find me on GitHub or use the contact links here to get in touch.</p><a className="button primary" href={github}>GitHub <span aria-hidden="true">↗</span></a></div>
+  // Prefer the same CMS-configured endpoint as the original website.
+  // Missing or invalid CMS settings must not remove the working contact form.
+  const configured = safeLink(endpoint)
+  const action = configured?.startsWith('https:') ? configured : originalContactEndpoint
   async function submit(event) {
     event.preventDefault()
     if (sending) return
     const form = event.currentTarget
     const body = Object.fromEntries(new FormData(form))
-    if (!body.name.trim() || !body.message.trim()) {
-      setStatus({ type: 'error', message: 'Please enter your name and a message.' })
+    if (!body.name.trim() || !body.email.trim() || !body.message.trim()) {
+      setStatus({ type: 'error', message: 'Please enter your name, email and message.' })
+      return
+    }
+    if (!/\S+@\S+\.\S+/.test(body.email.trim())) {
+      setStatus({ type: 'error', message: 'Please enter a valid email address.' })
       return
     }
     setSending(true)
@@ -195,7 +204,7 @@ export default function App() {
         <div className="finale-art" aria-hidden="true"><div/><div/><div/><span>↗</span></div>
         <SectionHeading index={list(testimonials.testimonialsList).length ? '05' : '04'} label="Get in touch" title="Let’s make it matter." description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
         <a href="#contact-form-start" className="finale-link" data-reveal="up">Start something <span aria-hidden="true">↗</span></a>
-        <div id="contact-form-start" className="contact-grid" data-choreograph data-reveal="up"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
+        <div id="contact-form-start" className="contact-grid" data-choreograph data-reveal="up"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'Email', link: originalContactEmail }, { name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
       </section>
     </main>
     <footer className="site-footer"><div className="shell footer-display" aria-hidden="true">DAVE<span>.CODES</span></div><div className="shell footer-inner"><div><a className="wordmark" href="#dashboard"><span className="logo-mark">D.</span> dave<span className="accent">.codes</span></a><p>© {new Date().getFullYear()} {name}. All rights reserved.</p></div><Links items={footer.socialLinks} /><Links items={footer.legalLinks} /><a className="text-link" href="#dashboard">Back to top ↑</a></div></footer>

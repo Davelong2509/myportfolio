@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { client, urlFor } from './client'
-import { SignatureScene, useExperienceMotion } from './Experience'
+import { SignatureScene } from './Experience'
+import { useJourney, ChapterRail, ProjectJourney, MotionStudy } from './Journey'
 
 const query = `{
   "hero": *[_type == "hero"][0]{name,title,headline,subheading,description,contactInfo[]{_key,title,href},techStack[]{_key,name,level},cvFile{asset->{url}},ctaText,ctaLink,stats[]{_key,title,value,unit}},
@@ -98,7 +99,8 @@ export default function App() {
   const [attempt, setAttempt] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [filter, setFilter] = useState('')
-  useExperienceMotion(loadState + ':' + filter)
+  const [motionPaused,setMotionPaused] = useState(false)
+  const chapter = useJourney(loadState + ':' + filter, motionPaused)
   useEffect(() => {
     let active = true
     client.fetch(query).then((result) => {
@@ -124,15 +126,17 @@ export default function App() {
   const heroContacts = list(hero.contactInfo)
   const stats = list(hero.stats)
 
-  return <div className="portfolio experience signal">
+  return <div className="portfolio experience signal journey">
     <div className="page-progress" aria-hidden="true" />
+    <ChapterRail active={chapter} hasTestimonials={list(testimonials.testimonialsList).length>0} paused={motionPaused} onToggle={()=>setMotionPaused(p=>!p)} />
     <a href="#main-content" className="skip-link">Skip to content</a>
     <header className="site-header">
       <div className="shell nav-inner">
         <a className="wordmark" href="#dashboard" aria-label="Dave codes home"><span className="logo-mark" aria-hidden="true">D</span> DAVE<span className="accent">.CODES</span></a>
         <button type="button" className="menu-toggle" aria-controls="main-nav" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span></button>
         <nav id="main-nav" className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation" onKeyDown={(e) => { if (e.key === 'Escape') { setMenuOpen(false); document.querySelector('.menu-toggle')?.focus() } }}>
-          {nav.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)}>{label}</a>)}
+          {nav.map(([id, label]) => <a key={id} href={'#' + id} aria-current={chapter===id?'location':undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}
+          <button className="mobile-motion" type="button" aria-pressed={motionPaused} onClick={()=>setMotionPaused(p=>!p)}>{motionPaused?'Enable motion':'Pause motion'}</button>
           <a className="nav-cta" href={cv || github} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>{cv ? 'Résumé' : 'GitHub'} ↗</a>
         </nav>
       </div>
@@ -140,8 +144,9 @@ export default function App() {
     <main id="main-content">
       <section id="dashboard" className="hero signal-hero">
         <div className="hero-stage">
-          <SignatureScene />
+          <SignatureScene motionOff={motionPaused} />
           <div className="shell hero-composition">
+            <div className="hero-film-grain" aria-hidden="true" />
             <div className="hero-topline"><span>INDEPENDENT DEVELOPER</span><span>PORTFOLIO / {new Date().getFullYear()}</span></div>
             <div className="hero-copy">
               <p className="eyebrow hero-kicker"><span className="tiny-dot" /> {hero.subheading || "I'm " + name} / {title}</p>
@@ -154,53 +159,40 @@ export default function App() {
           </div>
         </div>
       </section>
-      <section className="shell interlude" aria-label="Introduction">
+      <section id="intent" className="shell interlude" aria-label="Introduction" data-choreograph>
         <p className="eyebrow"><span>00</span> / THE INTENT</p>
-        <div className="interlude-copy"><h2>Not just how it looks.<br/><em>How it lives.</em></h2><div><p>{hero.headline || 'The web is a living medium. I approach every project as a chance to make the interface more intuitive, expressive and human.'}</p><div className="hero-profile">{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div></div></div>
+        <div className="interlude-copy"><h2 className="kinetic-statement"><span>Not just how</span><span>it looks.</span><em>How it lives.</em></h2><div><p>{hero.headline || 'The web is a living medium. I approach every project as a chance to make the interface more intuitive, expressive and human.'}</p><div className="hero-profile">{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div></div></div>
         {stats.length > 0 && <div className="stats">{stats.map((stat, i) => <div key={stat._key || i}><strong>{stat.value}<small> {stat.unit}</small></strong><span>{stat.title}</span></div>)}</div>}
       </section>
       {loadState === 'error' && <div className="shell"><p className="notice" role="status">Some portfolio content is temporarily unavailable. <button className="text-link" onClick={() => { setLoadState('loading'); setAttempt((n) => n + 1) }}>Retry loading</button></p></div>}
-      <section id="projects" className="section shell exhibition">
+      <section id="projects" className="section shell exhibition" data-choreograph>
         <SectionHeading index="01" label="Selected work" title="The work." description={work.description || 'A selection of projects, experiments and digital experiences.'} />
         {tags.length > 0 && <div className="filters" aria-label="Filter projects">{['', ...tags].map((tag) => <button type="button" key={tag} aria-pressed={filter === tag} className={filter === tag ? 'active' : ''} onClick={() => setFilter(tag)}>{tag || 'All projects'}</button>)}</div>}
-        <div className="exhibit-list">{shown.map((project, i) => {
-          const src = imageSource(project.image, 1440, 900)
-          const href = safeLink(project.link)
-          return <article className="exhibit" key={project._key || project.title || i}>
-            <div className="exhibit-copy">
-              <div className="exhibit-number"><span>NO.</span>{String(i + 1).padStart(2, '0')}<span> / {String(shown.length).padStart(2, '0')}</span></div>
-              <h3>{project.title}</h3>
-              <p>{project.description}</p>
-              <div className="tags">{list(project.tags).map((tag, n) => <span key={n}>{tag}</span>)}</div>
-              {href && <a className="button secondary exhibit-link" href={href} target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span></a>}
-            </div>
-            <div className="exhibit-visual">
-              <div className="exhibit-frame"><div className="frame-bar"><span><i/><i/><i/></span><span>SELECTED WORK / {String(i+1).padStart(2,'0')}</span><span>↗</span></div>
-                {src ? <img src={src} alt={project.title ? project.title + ' project preview' : 'Project preview'} width="1440" height="900" loading="lazy" decoding="async" /> : <div className="exhibit-placeholder" aria-hidden="true">D<span>/</span></div>}
-              </div>
-              <div className="exhibit-caption"><span>{project.title}</span><span>PROJECT ARCHIVE — {String(i+1).padStart(2,'0')}</span></div>
-            </div>
-          </article>
-        })}</div>
+        <ProjectJourney key={filter || 'all'} projects={shown} imageSource={imageSource} safeLink={safeLink} paused={motionPaused} />
         {!shown.length && <div className="empty-state"><p>{loadState === 'loading' ? 'Loading selected work…' : 'Explore my repositories for more of my work.'}</p><a className="text-link" href={github}>View GitHub ↗</a></div>}
       </section>
-      <section id="about" className="section shell">
+      <section id="about" className="section shell" data-choreograph>
+        <div className="chapter-transition" aria-hidden="true"><span>02 / THE HUMAN</span><span>BEHIND THE PIXELS.</span><span>↘</span></div>
         <SectionHeading index="02" label="About me" title="Behind the interface." />
         <div className="about-grid"><div className="portrait">{portrait ? <img src={portrait} alt={name + ', ' + title} width="720" height="820" loading="lazy" decoding="async" /> : <span aria-hidden="true">D.</span>}<div className="portrait-label">{name} <span>{title}</span></div></div>
           <div className="about-copy"><h3>{about.subtitle || 'Design-minded. Detail-oriented.'}</h3>{aboutParagraphs.length ? aboutParagraphs.map((p, i) => <p key={i}>{p}</p>) : <p>I enjoy creating clean, functional interfaces and turning ideas into engaging experiences on the web.</p>}
           {safeLink(about.ctaLink) && about.cta ? <a className="button secondary" href={safeLink(about.ctaLink)}>{about.cta} ↗</a> : <a className="button secondary" href="#contact">Let's connect ↗</a>}</div></div>
       </section>
-      <section id="skills" className="section shell">
-        <SectionHeading index="03" label="Toolkit" title={skills.title || 'Tools of the trade.'} description={skills.description} />
+      <section id="skills" className="section shell" data-choreograph>
+        <SectionHeading index="03" label="The craft" title="From thought to motion." description={skills.description || "A toolkit for building experiences that feel considered, not just functional."} />
+        <MotionStudy paused={motionPaused} />
+        <p className="toolkit-label">THE TOOLKIT / TECHNOLOGIES</p>
         {skillItems.length ? <div className="skills-grid">{skillItems.map((skill, i) => <div className="skill-card" key={skill._key || i}><span className="skill-index">{String(i + 1).padStart(2, '0')}</span><h3>{skill.title}</h3>{Number.isFinite(skill.level) && <><div className="skill-meter" aria-hidden="true"><span style={{ width: Math.max(0, Math.min(100, skill.level)) + '%' }} /></div><p>{Math.max(0, Math.min(100, skill.level))}% self-rated proficiency</p></>}</div>)}</div> : <p className="empty-state">{loadState === 'loading' ? 'Loading toolkit…' : 'See my projects on GitHub for technologies in use.'}</p>}
       </section>
-      {list(testimonials.testimonialsList).length > 0 && <section id="testimonials" className="section shell">
+      {list(testimonials.testimonialsList).length > 0 && <section id="testimonials" className="section shell" data-choreograph>
         <SectionHeading index="04" label="Kind words" title={testimonials.title || 'What people say.'} description={testimonials.description} />
         <div className="testimonial-grid">{list(testimonials.testimonialsList).map((item, i) => <figure className="quote-card" key={item._key || i}><span className="quote-mark" aria-hidden="true">“</span><blockquote>{item.quote}</blockquote><figcaption><strong>{item.author}</strong><span>{[item.role, item.company].filter(Boolean).join(' · ')}</span></figcaption></figure>)}</div>
       </section>}
-      <section id="contact" className="section shell contact-section">
+      <section id="contact" className="section shell contact-section" data-choreograph>
+        <div className="finale-art" aria-hidden="true"><div/><div/><div/><span>↗</span></div>
         <SectionHeading index={list(testimonials.testimonialsList).length ? '05' : '04'} label="Get in touch" title="Let’s make it matter." description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
-        <div className="contact-grid"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
+        <a href="#contact-form-start" className="finale-link">Start something <span aria-hidden="true">↗</span></a>
+        <div id="contact-form-start" className="contact-grid"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
       </section>
     </main>
     <footer className="site-footer"><div className="shell footer-display" aria-hidden="true">DAVE<span>.CODES</span></div><div className="shell footer-inner"><div><a className="wordmark" href="#dashboard"><span className="logo-mark">D.</span> dave<span className="accent">.codes</span></a><p>© {new Date().getFullYear()} {name}. All rights reserved.</p></div><Links items={footer.socialLinks} /><Links items={footer.legalLinks} /><a className="text-link" href="#dashboard">Back to top ↑</a></div></footer>

@@ -85,13 +85,14 @@ void main(){
 }
 `
 
-export function SignatureScene() {
+export function SignatureScene({motionOff=false}) {
   const canvasRef=useRef(null)
   const stageRef=useRef(null)
-  const settings=useRef({paused:false,mode:0})
+  const settings=useRef({paused:false,mode:0,globalPaused:motionOff})
   const [paused,setPaused]=useState(false)
   const [mode,setMode]=useState(0)
   const [available,setAvailable]=useState(false)
+  useEffect(()=>{settings.current.globalPaused=motionOff;stageRef.current?.dispatchEvent(new Event('signature-settings'))},[motionOff])
   useEffect(()=>{
     const canvas=canvasRef.current, stage=stageRef.current
     const gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'})
@@ -133,14 +134,14 @@ export function SignatureScene() {
       frame=0
       if(lost||!visible||document.hidden)return
       const dt=prev?Math.min(.05,(now-prev)/1000):0;prev=now
-      if(!settings.current.paused&&!reduce.matches){
+      if(!settings.current.paused&&!settings.current.globalPaused&&!reduce.matches){
         time+=dt;px+=(tx-px)*.055;py+=(ty-py)*.055
         const p=Math.max(0,Math.min(1,-stage.getBoundingClientRect().top/Math.max(stage.offsetHeight,1)))
         scroll+=(p-scroll)*.07
       }
       light=reduce.matches?settings.current.mode:light+(settings.current.mode-light)*.09
-      if(!lastRender||now-lastRender>32||settings.current.paused||reduce.matches){draw();lastRender=now}
-      if((!settings.current.paused&&!reduce.matches)||Math.abs(settings.current.mode-light)>.005) frame=requestAnimationFrame(tick)
+      if(!lastRender||now-lastRender>32||settings.current.paused||settings.current.globalPaused||reduce.matches){draw();lastRender=now}
+      if((!settings.current.paused&&!settings.current.globalPaused&&!reduce.matches)||Math.abs(settings.current.mode-light)>.005) frame=requestAnimationFrame(tick)
     }
     function sync(){cancelAnimationFrame(frame);frame=0;prev=0;lastRender=0;if(visible&&!document.hidden&&!lost)frame=requestAnimationFrame(tick)}
     function move(e){const r=stage.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1}
@@ -159,7 +160,7 @@ export function SignatureScene() {
     <div className="signature-fallback" aria-hidden="true"><svg viewBox="0 0 400 400"><defs><linearGradient id="metal-d" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f2e9d9"/><stop offset=".28" stopColor="#778dbb"/><stop offset=".53" stopColor="#141e42"/><stop offset=".75" stopColor="#a4b5e9"/><stop offset="1" stopColor="#343b51"/></linearGradient></defs><path d="M100 60H198C292 60 343 124 343 200S292 340 198 340H100ZM157 114V286H196C251 286 284 251 284 200S251 114 196 114Z" fill="url(#metal-d)" fillRule="evenodd" stroke="#c3d5fa" strokeWidth="1.5" transform="rotate(-14 200 200)"/></svg></div>
     <canvas ref={canvasRef} className={available?'signature-canvas ready':'signature-canvas'} aria-hidden="true"/>
     <div className="scene-vignette" aria-hidden="true"/>
-    <div className="scene-controls"><span className="scene-caption">D / STUDY 001 <span>•</span> {available?'REAL-TIME MATERIAL':'STILL FRAME'}</span>{available&&<div className="scene-buttons"><button type="button" aria-pressed={mode===1} onClick={()=>{const next=mode?0:1;settings.current.mode=next;setMode(next);stageRef.current?.dispatchEvent(new Event('signature-settings'))}}>LIGHT / {mode?'02':'01'}</button><button type="button" aria-pressed={paused} onClick={()=>{settings.current.paused=!paused;setPaused(!paused);stageRef.current?.dispatchEvent(new Event('signature-settings'))}}>{paused?'PLAY':'PAUSE'} <span aria-hidden="true">{paused?'▶':'Ⅱ'}</span></button></div>}</div>
+    <div className="scene-controls"><span className="scene-caption">D / STUDY 001 <span>•</span> {available?'REAL-TIME MATERIAL':'STILL FRAME'}</span>{available&&<div className="scene-buttons"><button type="button" aria-pressed={mode===1} onClick={()=>{const next=mode?0:1;settings.current.mode=next;setMode(next);stageRef.current?.dispatchEvent(new Event('signature-settings'))}}>LIGHT / {mode?'02':'01'}</button><button type="button" aria-pressed={paused||motionOff} disabled={motionOff} onClick={()=>{settings.current.paused=!paused;setPaused(!paused);stageRef.current?.dispatchEvent(new Event('signature-settings'))}}>{motionOff?'MOTION OFF':paused?'PLAY':'PAUSE'} <span aria-hidden="true">{paused?'▶':'Ⅱ'}</span></button></div>}</div>
   </div>
 }
 

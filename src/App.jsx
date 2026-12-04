@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { mergeProjects, fallbackSkills } from './projectCatalog'
+import { SkillsShowcase } from './SkillsShowcase'
 import { client, urlFor } from './client'
 import { SignatureScene } from './Experience'
 import { useJourney, ChapterRail, ProjectJourney, MotionStudy, ProjectPrelude, Voices } from './Journey'
@@ -28,6 +30,7 @@ function safeLink(value) {
 }
 
 function imageSource(source, width, height) {
+  if (source?.localPreview) return source.localPreview
   if (!source?.asset) return undefined
   try { return urlFor(source).width(width).height(height).fit('crop').auto('format').url() }
   catch { return undefined }
@@ -42,7 +45,7 @@ function plainText(value) {
 }
 
 function SectionHeading({ index, label, title, description }) {
-  return <header className="section-heading" data-choreograph>
+  return <header className="section-heading" data-choreograph data-reveal="up">
     <p className="eyebrow"><span>{index}</span> / {label}</p>
     <h2>{title}</h2>
     {description && <p className="section-description">{description}</p>}
@@ -112,11 +115,11 @@ export default function App() {
   const hero = data.hero || {}, about = data.about || {}, work = data.work || {}
   const skills = data.skills || {}, testimonials = data.testimonials || {}
   const contact = data.contact || {}, footer = data.footer || {}
-  const projects = list(work.projectsList)
+  const projects = useMemo(() => mergeProjects(list(work.projectsList)), [work.projectsList])
   const tags = [...new Set(projects.flatMap((project) => list(project.tags)).filter((tag) => typeof tag === 'string'))]
-  const shown = filter ? projects.filter((project) => list(project.tags).includes(filter)) : projects
+  const shown = useMemo(() => filter ? projects.filter((project) => list(project.tags).includes(filter)) : projects, [filter, projects])
   const tech = list(hero.techStack)
-  const skillItems = list(skills.skillsList).length ? list(skills.skillsList) : tech.map((item) => ({ title: item.name, level: item.level }))
+  const skillItems = list(skills.skillsList).length ? list(skills.skillsList) : tech.length ? tech.map((item) => ({ title: item.name, level: item.level, icon: item.name })) : fallbackSkills
   const portrait = imageSource(about.image, 720, 820)
   const cv = safeLink(hero.cvFile?.asset?.url)
   const name = hero.name || 'Dave'
@@ -161,7 +164,7 @@ export default function App() {
       </section>
       <section id="intent" className="shell interlude" aria-label="Introduction" data-choreograph>
         <p className="eyebrow"><span>00</span> / THE INTENT</p>
-        <div className="interlude-copy"><h2 className="kinetic-statement"><span>Not just how</span><span>it looks.</span><em>How it lives.</em></h2><div><p>{hero.headline || 'The web is a living medium. I approach every project as a chance to make the interface more intuitive, expressive and human.'}</p><div className="hero-profile">{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div></div></div>
+        <div className="interlude-copy" data-reveal="up"><h2 className="kinetic-statement"><span>Not just how</span><span>it looks.</span><em>How it lives.</em></h2><div><p>{hero.headline || 'The web is a living medium. I approach every project as a chance to make the interface more intuitive, expressive and human.'}</p><div className="hero-profile">{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div></div></div>
         {stats.length > 0 && <div className="stats">{stats.map((stat, i) => <div key={stat._key || i}><strong>{stat.value}<small> {stat.unit}</small></strong><span>{stat.title}</span></div>)}</div>}
       </section>
       {loadState === 'error' && <div className="shell"><p className="notice" role="status">Some portfolio content is temporarily unavailable. <button className="text-link" onClick={() => { setLoadState('loading'); setAttempt((n) => n + 1) }}>Retry loading</button></p></div>}
@@ -175,15 +178,14 @@ export default function App() {
       <section id="about" className="section shell" data-choreograph>
         <div className="chapter-transition" aria-hidden="true"><span>02 / THE HUMAN</span><span>BEHIND THE PIXELS.</span><span>↘</span></div>
         <SectionHeading index="02" label="About me" title="Behind the interface." />
-        <div className="about-grid" data-choreograph><div className="portrait">{portrait ? <img src={portrait} alt={name + ', ' + title} width="720" height="820" loading="lazy" decoding="async" /> : <span aria-hidden="true">D.</span>}<div className="portrait-label">{name} <span>{title}</span></div></div>
-          <div className="about-copy"><h3>{about.subtitle || 'Design-minded. Detail-oriented.'}</h3>{aboutParagraphs.length ? aboutParagraphs.map((p, i) => <p key={i}>{p}</p>) : <p>I enjoy creating clean, functional interfaces and turning ideas into engaging experiences on the web.</p>}
+        <div className="about-grid" data-choreograph><div className="portrait" data-reveal="left">{portrait ? <img src={portrait} alt={name + ', ' + title} width="720" height="820" loading="lazy" decoding="async" /> : <span aria-hidden="true">D.</span>}<div className="portrait-label">{name} <span>{title}</span></div></div>
+          <div className="about-copy" data-reveal="right"><h3>{about.subtitle || 'Design-minded. Detail-oriented.'}</h3>{aboutParagraphs.length ? aboutParagraphs.map((p, i) => <p key={i}>{p}</p>) : <p>I enjoy creating clean, functional interfaces and turning ideas into engaging experiences on the web.</p>}
           {safeLink(about.ctaLink) && about.cta ? <a className="button secondary" href={safeLink(about.ctaLink)}>{about.cta} ↗</a> : <a className="button secondary" href="#contact">Let's connect ↗</a>}</div></div>
       </section>
       <section id="skills" className="section shell" data-choreograph>
-        <SectionHeading index="03" label="The craft" title="From thought to motion." description={skills.description || "A toolkit for building experiences that feel considered, not just functional."} />
-        <MotionStudy paused={motionPaused} />
-        <p className="toolkit-label">THE TOOLKIT / TECHNOLOGIES</p>
-        {skillItems.length ? <div className="skills-grid" data-choreograph>{skillItems.map((skill, i) => <div className="skill-card" key={skill._key || i}><span className="skill-index">{String(i + 1).padStart(2, '0')}</span><h3>{skill.title}</h3>{Number.isFinite(skill.level) && <><div className="skill-meter" aria-hidden="true"><span style={{ width: Math.max(0, Math.min(100, skill.level)) + '%' }} /></div><p>{Math.max(0, Math.min(100, skill.level))}% self-rated proficiency</p></>}</div>)}</div> : <p className="empty-state">{loadState === 'loading' ? 'Loading toolkit…' : 'See my projects on GitHub for technologies in use.'}</p>}
+        <SectionHeading index="03" label="The craft / Skills" title={skills.title || "Skills & technologies."} description={skills.description || "The tools I use to build responsive, expressive digital experiences."} />
+        <SkillsShowcase items={skillItems} />
+        <div className="skill-lab"><p className="toolkit-label">INTERACTION / EXPERIMENT</p><MotionStudy paused={motionPaused} /></div>
       </section>
       {list(testimonials.testimonialsList).length > 0 && <section id="testimonials" className="section shell" data-choreograph>
         <SectionHeading index="04" label="Kind words" title={testimonials.title || 'What people say.'} description={testimonials.description} />
@@ -192,8 +194,8 @@ export default function App() {
       <section id="contact" className="section shell contact-section" data-choreograph>
         <div className="finale-art" aria-hidden="true"><div/><div/><div/><span>↗</span></div>
         <SectionHeading index={list(testimonials.testimonialsList).length ? '05' : '04'} label="Get in touch" title="Let’s make it matter." description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
-        <a href="#contact-form-start" className="finale-link">Start something <span aria-hidden="true">↗</span></a>
-        <div id="contact-form-start" className="contact-grid" data-choreograph><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
+        <a href="#contact-form-start" className="finale-link" data-reveal="up">Start something <span aria-hidden="true">↗</span></a>
+        <div id="contact-form-start" className="contact-grid" data-choreograph data-reveal="up"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
       </section>
     </main>
     <footer className="site-footer"><div className="shell footer-display" aria-hidden="true">DAVE<span>.CODES</span></div><div className="shell footer-inner"><div><a className="wordmark" href="#dashboard"><span className="logo-mark">D.</span> dave<span className="accent">.codes</span></a><p>© {new Date().getFullYear()} {name}. All rights reserved.</p></div><Links items={footer.socialLinks} /><Links items={footer.legalLinks} /><a className="text-link" href="#dashboard">Back to top ↑</a></div></footer>

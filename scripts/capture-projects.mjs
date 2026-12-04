@@ -17,7 +17,9 @@ const browser = await chromium.launch({headless:true})
 let count=0
 try {
   for (const [slug,url] of targets) {
-    const context = await browser.newContext({viewport:{width:1440,height:900},deviceScaleFactor:1,reducedMotion:'reduce',acceptDownloads:false})
+    const prior=manifest[slug]; const images=typeof prior==='string'?{desktop:prior}:{...prior}
+    for(const [kind,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]) {
+    const context = await browser.newContext({viewport,deviceScaleFactor:1,isMobile:kind==='mobile',hasTouch:kind==='mobile',reducedMotion:'reduce',acceptDownloads:false})
     try {
       const page=await context.newPage()
       const response=await page.goto(url,{waitUntil:'domcontentloaded',timeout:45000})
@@ -31,14 +33,17 @@ try {
       const text=await page.locator('body').innerText({timeout:10000}).catch(()=> '')
       if(text.trim().length<30||/^(access denied|just a moment|site not found|domain for sale|this site can.?t be reached|403 forbidden|404 not found)/i.test(text.trim()))throw new Error('Homepage appears blocked or empty')
       // Capture the actual rendered viewport, without altering page content.
-      await page.screenshot({path:'public/project-shots/'+slug+'.jpg',type:'jpeg',quality:86,animations:'allow',timeout:15000})
-      manifest[slug]='/project-shots/'+slug+'.jpg'
+      const file=slug+'-'+kind+'.jpg'
+      await page.screenshot({path:'public/project-shots/'+file,type:'jpeg',quality:86,animations:'allow',timeout:15000})
+      images[kind]='/project-shots/'+file
+      manifest[slug]=images
       count++
-      console.log('Captured '+slug+' — '+page.url())
-    } catch(error) { console.error('Skipped '+slug+': '+error.message) }
+      console.log('Captured '+slug+' / '+kind+' — '+page.url())
+    } catch(error) { console.error('Skipped '+slug+' / '+kind+': '+error.message) }
     finally { await context.close() }
+    }
   }
 } finally { await browser.close() }
 await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n')
-console.log('Captured '+count+' of '+targets.length+' sites.')
+console.log('Captured '+count+' of '+(targets.length*2)+' views.')
 if(!count)process.exitCode=1

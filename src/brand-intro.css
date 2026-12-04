@@ -1,0 +1,31 @@
+/* Original cinematic brand ident. No external media, fonts, audio or logos. */
+.brand-intro{position:fixed;inset:0;z-index:10000;isolation:isolate;overflow:hidden;display:grid;place-items:center;background:#080b12;color:#f2f0eb;animation:ident-out .55s cubic-bezier(.65,0,.2,1) 2.35s both}
+.intro-film{position:absolute;inset:0;overflow:hidden;z-index:-2;background:radial-gradient(ellipse at center,#263249,#080b12 75%);opacity:.38;animation:ident-film-out .6s 1.62s both}
+.intro-film-frame{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:grayscale(.7) brightness(.54) saturate(.65);opacity:0;animation:ident-frame .86s ease-in-out var(--frame-delay) both}
+.intro-grain{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,#101b2a22,#080b12df 76%),repeating-linear-gradient(0deg,#fff0 0 3px,#fff025 3px 4px)}
+.intro-lockup{width:min(93vw,1150px);display:grid;justify-items:center;gap:4px;animation:ident-pullback 1.85s cubic-bezier(.16,1,.3,1) both}
+.intro-wordmark{display:block;width:100%;height:auto;overflow:visible}
+.intro-svg-type{font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:218px;font-weight:900;letter-spacing:-.045em}
+.intro-glyph-frame{opacity:0;animation:ident-frame .86s ease-in-out var(--frame-delay) both}
+.intro-solid{opacity:0;animation:ident-ink .43s 1.73s ease-out both}
+.intro-outline{opacity:.48;animation:ident-outline .4s 1.65s both}
+.intro-rule{stroke-dasharray:1080;stroke-dashoffset:1080;animation:ident-rule .5s cubic-bezier(.16,1,.3,1) 1.78s both}
+.intro-tagline{font:11px/1.5 ui-monospace,monospace;letter-spacing:.26em;text-align:center;color:#b6c8ff;animation:ident-caption .45s 1.88s both}
+.intro-edge,.intro-bottom{position:absolute;left:clamp(18px,4vw,65px);right:clamp(18px,4vw,65px);display:flex;justify-content:space-between;align-items:center;gap:15px;color:#aab6cd;font:10px/1.5 ui-monospace,monospace;letter-spacing:.1em}
+.intro-edge{top:clamp(18px,4vh,42px);padding-bottom:13px;border-bottom:1px solid #b6c8ff28}
+.intro-bottom{bottom:clamp(18px,4vh,42px);padding-top:13px;border-top:1px solid #b6c8ff28}
+.intro-bottom button{border:1px solid #b6c8ff55;background:#111722;color:#f2f0eb;border-radius:80px;padding:10px 15px;font:12px/1.4 system-ui,sans-serif;white-space:nowrap}
+.intro-bottom button:hover{background:#263249}
+.intro-bottom button:focus-visible{outline:2px solid #b6c8ff;outline-offset:3px}
+.intro-bottom button span{margin-left:8px;color:#b6c8ff}
+.site-under-intro .opening-title h1 span,.site-under-intro .opening-title h1 em,.site-under-intro .opening-phone{animation-play-state:paused!important}
+@keyframes ident-frame{0%{opacity:0;transform:scale(1.08)}28%{opacity:1}68%{opacity:1}100%{opacity:0;transform:scale(1)}}
+@keyframes ident-film-out{to{opacity:0}}
+@keyframes ident-pullback{0%{transform:scale(2.65)}38%{transform:scale(1.42)}100%{transform:scale(1)}}
+@keyframes ident-ink{to{opacity:1}}
+@keyframes ident-outline{to{opacity:0}}
+@keyframes ident-rule{to{stroke-dashoffset:0}}
+@keyframes ident-caption{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes ident-out{0%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 100% 0);opacity:1;pointer-events:none}}
+@media(max-width:600px){.intro-tagline{font-size:8px;letter-spacing:.16em}.intro-edge,.intro-bottom{font-size:8px;letter-spacing:.04em}.intro-edge span:last-child{max-width:110px;text-align:right}.intro-lockup{width:96vw}.intro-bottom button{padding:10px 12px}}
+@media(prefers-reduced-motion:reduce){.brand-intro{display:none}.site-under-intro .opening-title h1 span,.site-under-intro .opening-title h1 em,.site-under-intro .opening-phone{animation-play-state:running!important}}

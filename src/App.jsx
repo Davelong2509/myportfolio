@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { mergeProjects, fallbackSkills } from './projectCatalog'
 import { SkillsShowcase } from './SkillsShowcase'
+import { CaseStudy, CommandPalette, CopyEmail, Services, CreativeLab, usePremiumMotion } from './PortfolioExtras'
 import { client, urlFor } from './client'
 import { SignatureScene } from './Experience'
 import { useJourney, ChapterRail, ProjectJourney, MotionStudy, ProjectPrelude, Voices } from './Journey'
@@ -19,7 +20,7 @@ const github = 'https://github.com/Davelong2509'
 // Reuse the existing public Formspree endpoint from the original Contact component.
 const originalContactEndpoint = "https://formspree.io/f/mwpolkno"
 const originalContactEmail = "mailto:davidetalong@gmail.com"
-const nav = [['projects', 'Work'], ['about', 'About'], ['skills', 'Skills'], ['contact', 'Contact']]
+const nav = [['projects', 'Work'], ['about', 'About'], ['skills', 'Skills'], ['lab', 'Lab'], ['services', 'Services'], ['contact', 'Contact']]
 const list = (value) => Array.isArray(value) ? value.filter(Boolean) : []
 
 function safeLink(value) {
@@ -113,6 +114,9 @@ export default function App() {
   const [filter, setFilter] = useState('')
   const [motionPaused,setMotionPaused] = useState(false)
   const chapter = useJourney(loadState + ':' + filter, motionPaused)
+  const [overlay,setOverlay]=useState(null)
+  usePremiumMotion(motionPaused)
+  useEffect(()=>{function key(event){if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();setOverlay(current=>current?.type==='command'?null:{type:'command'})}}window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[])
   useEffect(() => {
     let active = true
     client.fetch(query).then((result) => {
@@ -137,6 +141,11 @@ export default function App() {
   const aboutParagraphs = list(about.description).map(plainText).filter(Boolean)
   const heroContacts = list(hero.contactInfo)
   const stats = list(hero.stats)
+  const email = contactLinks.map(item=>safeLink(item.link)).find(link=>link?.startsWith('mailto:')) || originalContactEmail
+  const jump=id=>{window.location.hash=id;setMenuOpen(false)}
+  const openCase=project=>setOverlay({type:'case',project})
+  const inquire=topic=>{jump('contact-form-start');const message=document.getElementById('message');if(message&&!message.value.trim())message.value='I’m interested in '+topic.toLowerCase()+'. ';message?.focus({preventScroll:true})}
+  const commands=[...nav.map(([id,label])=>({label:label==='Work'?'Explore projects':label,action:()=>jump(id)})),{label:'Start a project',keywords:'contact email hire',action:()=>jump('contact-form-start')},...(cv?[{label:'View résumé',keywords:'cv download',action:()=>window.open(cv,'_blank','noopener,noreferrer')}]:[]),{label:'Visit GitHub',action:()=>window.open(github,'_blank','noopener,noreferrer')},...projects.map(project=>({label:'Project: '+project.title,keywords:list(project.tags).join(' '),action:()=>openCase(project)}))]
 
   return <div className="portfolio experience signal journey">
     <div className="page-progress" aria-hidden="true" />
@@ -148,6 +157,7 @@ export default function App() {
         <button type="button" className="menu-toggle" aria-controls="main-nav" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span></button>
         <nav id="main-nav" className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation" onKeyDown={(e) => { if (e.key === 'Escape') { setMenuOpen(false); document.querySelector('.menu-toggle')?.focus() } }}>
           {nav.map(([id, label]) => <a key={id} href={'#' + id} aria-current={chapter===id?'location':undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}
+          <button type="button" className="quick-command" onClick={()=>{setMenuOpen(false);setOverlay({type:'command'})}} aria-label="Open quick navigation">Search <kbd>⌘ / Ctrl K</kbd></button>
           <button className="mobile-motion" type="button" aria-pressed={motionPaused} onClick={()=>setMotionPaused(p=>!p)}>{motionPaused?'Enable motion':'Pause motion'}</button>
           <a className="nav-cta" href={cv || github} target="_blank" rel="noopener noreferrer" onClick={() => setMenuOpen(false)}>{cv ? 'Résumé' : 'GitHub'} ↗</a>
         </nav>
@@ -181,7 +191,7 @@ export default function App() {
       <section id="projects" className="section shell exhibition" data-choreograph>
         <SectionHeading index="01" label="Selected work" title="The work." description={work.description || 'A selection of projects, experiments and digital experiences.'} />
         {tags.length > 0 && <div className="filters" aria-label="Filter projects">{['', ...tags].map((tag) => <button type="button" key={tag} aria-pressed={filter === tag} className={filter === tag ? 'active' : ''} onClick={() => setFilter(tag)}>{tag || 'All projects'}</button>)}</div>}
-        <ProjectJourney key={filter || 'all'} projects={shown} imageSource={imageSource} safeLink={safeLink} paused={motionPaused} />
+        <ProjectJourney key={filter || 'all'} projects={shown} imageSource={imageSource} safeLink={safeLink} paused={motionPaused} onCase={openCase} />
         {!shown.length && <div className="empty-state"><p>{loadState === 'loading' ? 'Loading selected work…' : 'Explore my repositories for more of my work.'}</p><a className="text-link" href={github}>View GitHub ↗</a></div>}
       </section>
       <section id="about" className="section shell" data-choreograph>
@@ -194,19 +204,29 @@ export default function App() {
       <section id="skills" className="section shell" data-choreograph>
         <SectionHeading index="03" label="The craft / Skills" title={skills.title || "Skills & technologies."} description={skills.description || "The tools I use to build responsive, expressive digital experiences."} />
         <SkillsShowcase items={skillItems} />
-        <div className="skill-lab"><p className="toolkit-label">INTERACTION / EXPERIMENT</p><MotionStudy paused={motionPaused} /></div>
+      </section>
+      <section id="lab" className="section shell lab-section" data-choreograph>
+        <SectionHeading index="04" label="Creative laboratory" title="Made to be explored." description="Original interactive studies in motion, timing and responsive geometry. Move, tap or experiment with the controls." />
+        <CreativeLab paused={motionPaused} />
+        <div className="skill-lab"><p className="toolkit-label">INTERACTION / TIMING STUDY</p><MotionStudy paused={motionPaused} /></div>
+      </section>
+      <section id="services" className="section shell service-section" data-choreograph>
+        <SectionHeading index="05" label="Ways to collaborate" title="What I can build." description="From a new website to the details that make an interface feel alive." />
+        <Services onInquiry={inquire} />
       </section>
       {list(testimonials.testimonialsList).length > 0 && <section id="testimonials" className="section shell" data-choreograph>
-        <SectionHeading index="04" label="Kind words" title={testimonials.title || 'What people say.'} description={testimonials.description} />
+        <SectionHeading index="06" label="Kind words" title={testimonials.title || 'What people say.'} description={testimonials.description} />
         <Voices items={list(testimonials.testimonialsList)} paused={motionPaused} />
       </section>}
       <section id="contact" className="section shell contact-section" data-choreograph>
         <div className="finale-art" aria-hidden="true"><div/><div/><div/><span>↗</span></div>
-        <SectionHeading index={list(testimonials.testimonialsList).length ? '05' : '04'} label="Get in touch" title="Let’s make it matter." description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
+        <SectionHeading index={list(testimonials.testimonialsList).length ? '07' : '06'} label="Get in touch" title="Let’s make it matter." description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
         <a href="#contact-form-start" className="finale-link" data-reveal="up">Start something <span aria-hidden="true">↗</span></a>
-        <div id="contact-form-start" className="contact-grid" data-choreograph data-reveal="up"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'Email', link: originalContactEmail }, { name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
+        <div id="contact-form-start" className="contact-grid" data-choreograph data-reveal="up"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'Email', link: originalContactEmail }, { name: 'GitHub', link: github }]} /><CopyEmail email={email} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
       </section>
     </main>
     <footer className="site-footer"><div className="shell footer-display" aria-hidden="true">DAVE<span>.CODES</span></div><div className="shell footer-inner"><div><a className="wordmark" href="#dashboard"><span className="logo-mark">D.</span> dave<span className="accent">.codes</span></a><p>© {new Date().getFullYear()} {name}. All rights reserved.</p></div><Links items={footer.socialLinks} /><Links items={footer.legalLinks} /><a className="text-link" href="#dashboard">Back to top ↑</a></div></footer>
+    {overlay?.type==='case'&&<CaseStudy key={overlay.project._key||overlay.project.title} project={overlay.project} imageSource={imageSource} safeLink={safeLink} onClose={()=>setOverlay(null)} paused={motionPaused}/>}
+    {overlay?.type==='command'&&<CommandPalette commands={commands} onClose={()=>setOverlay(null)} paused={motionPaused}/>}
   </div>
 }

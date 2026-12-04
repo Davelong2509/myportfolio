@@ -46,7 +46,7 @@ void main(){
   vec2 uv=(gl_FragCoord.xy-.5*uResolution)/uResolution.y;
   vec2 s=uv;
   float aspect=uResolution.x/uResolution.y;
-  float off=aspect>1.25?.23:0.;
+  float off=aspect>1.65 ? .36 : (aspect>1.25 ? .17 : 0.);
   uv.x-=off;
   uv.y+=.015+uScroll*.11;
   float zoom=1.+uScroll*.22;
@@ -125,7 +125,7 @@ export function SignatureScene() {
     }
     function resize(){
       const {width,height}=stage.getBoundingClientRect()
-      const ratio=Math.min(window.devicePixelRatio||1,1.25,960/Math.max(width,1),640/Math.max(height,1))
+      const ratio=Math.min(window.devicePixelRatio||1,1.25,880/Math.max(width,1),560/Math.max(height,1))
       canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio))
       gl.viewport(0,0,canvas.width,canvas.height);draw()
     }
@@ -138,28 +138,28 @@ export function SignatureScene() {
         const p=Math.max(0,Math.min(1,-stage.getBoundingClientRect().top/Math.max(stage.offsetHeight,1)))
         scroll+=(p-scroll)*.07
       }
-      light+=(settings.current.mode-light)*.09
-      if(now-lastRender>32){draw();lastRender=now}
-      frame=requestAnimationFrame(tick)
+      light=reduce.matches?settings.current.mode:light+(settings.current.mode-light)*.09
+      if(!lastRender||now-lastRender>32||settings.current.paused||reduce.matches){draw();lastRender=now}
+      if((!settings.current.paused&&!reduce.matches)||Math.abs(settings.current.mode-light)>.005) frame=requestAnimationFrame(tick)
     }
-    function sync(){cancelAnimationFrame(frame);frame=0;prev=0;if(visible&&!document.hidden&&!lost)frame=requestAnimationFrame(tick)}
+    function sync(){cancelAnimationFrame(frame);frame=0;prev=0;lastRender=0;if(visible&&!document.hidden&&!lost)frame=requestAnimationFrame(tick)}
     function move(e){const r=stage.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1}
     function leave(){tx=0;ty=0}
     function lose(e){e.preventDefault();lost=true;cancelAnimationFrame(frame);setAvailable(false)}
     const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null
     const io=typeof IntersectionObserver!=='undefined'?new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()}):null
     ro?.observe(stage);io?.observe(stage)
-    stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',leave)
+    stage.addEventListener('pointermove',move);stage.addEventListener('pointerleave',leave);stage.addEventListener('signature-settings',sync);reduce.addEventListener('change',sync)
     canvas.addEventListener('webglcontextlost',lose)
     document.addEventListener('visibilitychange',sync);window.addEventListener('resize',resize)
     resize();setAvailable(true);sync()
-    return()=>{cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect();stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);canvas.removeEventListener('webglcontextlost',lose);document.removeEventListener('visibilitychange',sync);window.removeEventListener('resize',resize);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
+    return()=>{cancelAnimationFrame(frame);ro?.disconnect();io?.disconnect();stage.removeEventListener('pointermove',move);stage.removeEventListener('pointerleave',leave);stage.removeEventListener('signature-settings',sync);reduce.removeEventListener('change',sync);canvas.removeEventListener('webglcontextlost',lose);document.removeEventListener('visibilitychange',sync);window.removeEventListener('resize',resize);gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs)}
   },[])
   return <div className="signature-scene" ref={stageRef}>
     <div className="signature-fallback" aria-hidden="true"><svg viewBox="0 0 400 400"><defs><linearGradient id="metal-d" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f2e9d9"/><stop offset=".28" stopColor="#778dbb"/><stop offset=".53" stopColor="#141e42"/><stop offset=".75" stopColor="#a4b5e9"/><stop offset="1" stopColor="#343b51"/></linearGradient></defs><path d="M100 60H198C292 60 343 124 343 200S292 340 198 340H100ZM157 114V286H196C251 286 284 251 284 200S251 114 196 114Z" fill="url(#metal-d)" fillRule="evenodd" stroke="#c3d5fa" strokeWidth="1.5" transform="rotate(-14 200 200)"/></svg></div>
     <canvas ref={canvasRef} className={available?'signature-canvas ready':'signature-canvas'} aria-hidden="true"/>
     <div className="scene-vignette" aria-hidden="true"/>
-    <div className="scene-controls"><span className="scene-caption">D / STUDY 001 <span>•</span> {available?'REAL-TIME MATERIAL':'STILL FRAME'}</span>{available&&<div className="scene-buttons"><button type="button" aria-pressed={mode===1} onClick={()=>{const next=mode?0:1;settings.current.mode=next;setMode(next)}}>LIGHT / {mode?'02':'01'}</button><button type="button" aria-pressed={paused} onClick={()=>{settings.current.paused=!paused;setPaused(!paused)}}>{paused?'PLAY':'PAUSE'} <span aria-hidden="true">{paused?'▶':'Ⅱ'}</span></button></div>}</div>
+    <div className="scene-controls"><span className="scene-caption">D / STUDY 001 <span>•</span> {available?'REAL-TIME MATERIAL':'STILL FRAME'}</span>{available&&<div className="scene-buttons"><button type="button" aria-pressed={mode===1} onClick={()=>{const next=mode?0:1;settings.current.mode=next;setMode(next);stageRef.current?.dispatchEvent(new Event('signature-settings'))}}>LIGHT / {mode?'02':'01'}</button><button type="button" aria-pressed={paused} onClick={()=>{settings.current.paused=!paused;setPaused(!paused);stageRef.current?.dispatchEvent(new Event('signature-settings'))}}>{paused?'PLAY':'PAUSE'} <span aria-hidden="true">{paused?'▶':'Ⅱ'}</span></button></div>}</div>
   </div>
 }
 

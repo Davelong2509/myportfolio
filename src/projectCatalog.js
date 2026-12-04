@@ -16,8 +16,11 @@ export function mergeProjects(cms) {
     const index=cms.findIndex((p,i)=>!consumed.has(i)&&(host(p.link)===host(project.link)||project.aliases.some(alias=>norm(alias)===norm(p.title))))
     const existing=index>=0?cms[index]:{}
     if(index>=0)consumed.add(index)
-    const preview=screenshots[project.slug]
-    return {...project,...existing,_key:existing._key||project.slug,title:existing.title||project.title,description:existing.description||project.description,link:project.link,repo:project.repo, tags:Array.isArray(existing.tags)&&existing.tags.length?existing.tags:project.tags,image:preview?{localPreview:preview,cmsImage:existing.image}:existing.image}
+    const capture=screenshots[project.slug]
+    const desktop=typeof capture==='string'?capture:capture?.desktop
+    const mobile=typeof capture==='object'?capture?.mobile:undefined
+    const image=desktop||mobile?{...existing.image,localPreview:desktop,mobilePreview:mobile}:existing.image
+    return {...project,...existing,_key:existing._key||project.slug,title:existing.title||project.title,description:existing.description||project.description,link:project.link,repo:project.repo, tags:Array.isArray(existing.tags)&&existing.tags.length?existing.tags:project.tags,image}
   })
   return [...selected,...cms.filter((_,i)=>!consumed.has(i))]
 }

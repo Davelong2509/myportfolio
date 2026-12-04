@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { client, urlFor } from './client'
 import { SignatureScene } from './Experience'
-import { useJourney, ChapterRail, ProjectJourney, MotionStudy } from './Journey'
+import { useJourney, ChapterRail, ProjectJourney, MotionStudy, ProjectPrelude, Voices } from './Journey'
 
 const query = `{
   "hero": *[_type == "hero"][0]{name,title,headline,subheading,description,contactInfo[]{_key,title,href},techStack[]{_key,name,level},cvFile{asset->{url}},ctaText,ctaLink,stats[]{_key,title,value,unit}},
@@ -42,7 +42,7 @@ function plainText(value) {
 }
 
 function SectionHeading({ index, label, title, description }) {
-  return <header className="section-heading">
+  return <header className="section-heading" data-choreograph>
     <p className="eyebrow"><span>{index}</span> / {label}</p>
     <h2>{title}</h2>
     {description && <p className="section-description">{description}</p>}
@@ -165,6 +165,7 @@ export default function App() {
         {stats.length > 0 && <div className="stats">{stats.map((stat, i) => <div key={stat._key || i}><strong>{stat.value}<small> {stat.unit}</small></strong><span>{stat.title}</span></div>)}</div>}
       </section>
       {loadState === 'error' && <div className="shell"><p className="notice" role="status">Some portfolio content is temporarily unavailable. <button className="text-link" onClick={() => { setLoadState('loading'); setAttempt((n) => n + 1) }}>Retry loading</button></p></div>}
+      <div className="shell"><ProjectPrelude projects={projects} imageSource={imageSource} /></div>
       <section id="projects" className="section shell exhibition" data-choreograph>
         <SectionHeading index="01" label="Selected work" title="The work." description={work.description || 'A selection of projects, experiments and digital experiences.'} />
         {tags.length > 0 && <div className="filters" aria-label="Filter projects">{['', ...tags].map((tag) => <button type="button" key={tag} aria-pressed={filter === tag} className={filter === tag ? 'active' : ''} onClick={() => setFilter(tag)}>{tag || 'All projects'}</button>)}</div>}
@@ -174,7 +175,7 @@ export default function App() {
       <section id="about" className="section shell" data-choreograph>
         <div className="chapter-transition" aria-hidden="true"><span>02 / THE HUMAN</span><span>BEHIND THE PIXELS.</span><span>↘</span></div>
         <SectionHeading index="02" label="About me" title="Behind the interface." />
-        <div className="about-grid"><div className="portrait">{portrait ? <img src={portrait} alt={name + ', ' + title} width="720" height="820" loading="lazy" decoding="async" /> : <span aria-hidden="true">D.</span>}<div className="portrait-label">{name} <span>{title}</span></div></div>
+        <div className="about-grid" data-choreograph><div className="portrait">{portrait ? <img src={portrait} alt={name + ', ' + title} width="720" height="820" loading="lazy" decoding="async" /> : <span aria-hidden="true">D.</span>}<div className="portrait-label">{name} <span>{title}</span></div></div>
           <div className="about-copy"><h3>{about.subtitle || 'Design-minded. Detail-oriented.'}</h3>{aboutParagraphs.length ? aboutParagraphs.map((p, i) => <p key={i}>{p}</p>) : <p>I enjoy creating clean, functional interfaces and turning ideas into engaging experiences on the web.</p>}
           {safeLink(about.ctaLink) && about.cta ? <a className="button secondary" href={safeLink(about.ctaLink)}>{about.cta} ↗</a> : <a className="button secondary" href="#contact">Let's connect ↗</a>}</div></div>
       </section>
@@ -182,17 +183,17 @@ export default function App() {
         <SectionHeading index="03" label="The craft" title="From thought to motion." description={skills.description || "A toolkit for building experiences that feel considered, not just functional."} />
         <MotionStudy paused={motionPaused} />
         <p className="toolkit-label">THE TOOLKIT / TECHNOLOGIES</p>
-        {skillItems.length ? <div className="skills-grid">{skillItems.map((skill, i) => <div className="skill-card" key={skill._key || i}><span className="skill-index">{String(i + 1).padStart(2, '0')}</span><h3>{skill.title}</h3>{Number.isFinite(skill.level) && <><div className="skill-meter" aria-hidden="true"><span style={{ width: Math.max(0, Math.min(100, skill.level)) + '%' }} /></div><p>{Math.max(0, Math.min(100, skill.level))}% self-rated proficiency</p></>}</div>)}</div> : <p className="empty-state">{loadState === 'loading' ? 'Loading toolkit…' : 'See my projects on GitHub for technologies in use.'}</p>}
+        {skillItems.length ? <div className="skills-grid" data-choreograph>{skillItems.map((skill, i) => <div className="skill-card" key={skill._key || i}><span className="skill-index">{String(i + 1).padStart(2, '0')}</span><h3>{skill.title}</h3>{Number.isFinite(skill.level) && <><div className="skill-meter" aria-hidden="true"><span style={{ width: Math.max(0, Math.min(100, skill.level)) + '%' }} /></div><p>{Math.max(0, Math.min(100, skill.level))}% self-rated proficiency</p></>}</div>)}</div> : <p className="empty-state">{loadState === 'loading' ? 'Loading toolkit…' : 'See my projects on GitHub for technologies in use.'}</p>}
       </section>
       {list(testimonials.testimonialsList).length > 0 && <section id="testimonials" className="section shell" data-choreograph>
         <SectionHeading index="04" label="Kind words" title={testimonials.title || 'What people say.'} description={testimonials.description} />
-        <div className="testimonial-grid">{list(testimonials.testimonialsList).map((item, i) => <figure className="quote-card" key={item._key || i}><span className="quote-mark" aria-hidden="true">“</span><blockquote>{item.quote}</blockquote><figcaption><strong>{item.author}</strong><span>{[item.role, item.company].filter(Boolean).join(' · ')}</span></figcaption></figure>)}</div>
+        <Voices items={list(testimonials.testimonialsList)} paused={motionPaused} />
       </section>}
       <section id="contact" className="section shell contact-section" data-choreograph>
         <div className="finale-art" aria-hidden="true"><div/><div/><div/><span>↗</span></div>
         <SectionHeading index={list(testimonials.testimonialsList).length ? '05' : '04'} label="Get in touch" title="Let’s make it matter." description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
         <a href="#contact-form-start" className="finale-link">Start something <span aria-hidden="true">↗</span></a>
-        <div id="contact-form-start" className="contact-grid"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
+        <div id="contact-form-start" className="contact-grid" data-choreograph><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
       </section>
     </main>
     <footer className="site-footer"><div className="shell footer-display" aria-hidden="true">DAVE<span>.CODES</span></div><div className="shell footer-inner"><div><a className="wordmark" href="#dashboard"><span className="logo-mark">D.</span> dave<span className="accent">.codes</span></a><p>© {new Date().getFullYear()} {name}. All rights reserved.</p></div><Links items={footer.socialLinks} /><Links items={footer.legalLinks} /><a className="text-link" href="#dashboard">Back to top ↑</a></div></footer>

@@ -13,6 +13,14 @@ export function useJourney(version, paused) {
     let raf=0
     const sections=chapters.map(([id])=>document.getElementById(id)).filter(Boolean)
     const effects=[...root.querySelectorAll('[data-choreograph]')]
+    const reveals=[...root.querySelectorAll('[data-reveal]')]
+    let revealObserver
+    if(!paused&&!reduce.matches&&typeof IntersectionObserver!=='undefined'){
+      revealObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){entry.target.classList.add('reveal-in');revealObserver.unobserve(entry.target)}}},{threshold:.12,rootMargin:'0px 0px -30px 0px'})
+      reveals.forEach(el=>{if(!el.classList.contains('reveal-in'))revealObserver.observe(el)})
+    }else reveals.forEach(el=>el.classList.add('reveal-in'))
+    function hoverMove(event){if(paused||reduce.matches||event.pointerType==='touch')return;const panel=event.target.closest('[data-hover-panel]');if(!panel)return;const rect=panel.getBoundingClientRect();panel.style.setProperty('--hover-x',((event.clientX-rect.left)/rect.width*100)+'%');panel.style.setProperty('--hover-y',((event.clientY-rect.top)/rect.height*100)+'%')}
+    root.addEventListener('pointermove',hoverMove,{passive:true})
     function update(){
       raf=0
       const h=window.innerHeight
@@ -39,7 +47,7 @@ export function useJourney(version, paused) {
     const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(request):null
     ro?.observe(root)
     update()
-    return()=>{cancelAnimationFrame(raf);ro?.disconnect();window.removeEventListener('scroll',request);window.removeEventListener('resize',request);reduce.removeEventListener('change',request)}
+    return()=>{cancelAnimationFrame(raf);ro?.disconnect();revealObserver?.disconnect();root.removeEventListener('pointermove',hoverMove);window.removeEventListener('scroll',request);window.removeEventListener('resize',request);reduce.removeEventListener('change',request)}
   },[version,paused])
   return chapter
 }
@@ -91,7 +99,7 @@ export function ProjectJourney({projects, imageSource, safeLink, paused}) {
   if(!projects.length)return null
   const project=projects[index]
   return <div ref={ref} className="project-journey" style={{'--work-tone':palettes[index%palettes.length]}}>
-    <div className="work-stage" aria-hidden="true">
+    <div className="work-stage" aria-hidden="true" data-hover-panel>
       <div className="work-stage-top"><span>PROJECT ARCHIVE / SELECTED WORK</span><span>{String(index+1).padStart(2,'0')} — {String(projects.length).padStart(2,'0')}</span></div>
       <div className="work-halo"/>
       <div className="work-deck">
@@ -112,12 +120,12 @@ export function ProjectJourney({projects, imageSource, safeLink, paused}) {
       <nav className="work-index" aria-label="Jump to project">{projects.map((p,i)=><a key={p._key||i} href={'#work-'+i} aria-current={i===index?'location':undefined} title={p.title}>{String(i+1).padStart(2,'0')}</a>)}</nav>
       {projects.map((p,i)=>{
         const src=imageSource(p.image,1440,900),href=safeLink(p.link)
-        return <article className={'story-row '+(i===index?'current':'')} id={'work-'+i} key={p._key||i} data-choreograph>
+        return <article className={'story-row '+(i===index?'current':'')} id={'work-'+i} key={p._key||i} data-choreograph data-reveal="right">
           <div className="story-number"><span>PROJECT</span> {String(i+1).padStart(2,'0')}<span> / {String(projects.length).padStart(2,'0')}</span></div>
           <h3>{p.title}</h3><p>{p.description}</p>
-          <div className="story-image">{src?<img src={src} alt={p.title+' project preview'} width="1440" height="900" loading="lazy" decoding="async"/>:<div className="exhibit-placeholder" aria-hidden="true">D/</div>}</div>
+          <div className="story-image" data-hover-panel>{src?<img src={src} alt={p.title+' project preview'} width="1440" height="900" loading="lazy" decoding="async"/>:<div className="exhibit-placeholder" aria-hidden="true">D/</div>}</div>
           <div className="tags">{(Array.isArray(p.tags)?p.tags:[]).map((tag,n)=><span key={n}>{tag}</span>)}</div>
-          {href&&<a className="button secondary exhibit-link" href={href} target="_blank" rel="noopener noreferrer">Explore project <span aria-hidden="true">↗</span></a>}
+          <div className="story-actions">{href&&<a className="button secondary exhibit-link" href={href} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>}{p.repo&&safeLink(p.repo)&&<a className="button secondary exhibit-link" href={safeLink(p.repo)} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>}</div>
         </article>
       })}
     </div>
@@ -155,7 +163,7 @@ export function MotionStudy({paused}) {
     const b=clock.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:study.ms,easing:'linear',fill:'both'})
     return()=>{a.cancel();b.cancel()}
   },[run,selected,paused,study,seen])
-  return <div className="motion-study" data-choreograph ref={stageRef}>
+  return <div className="motion-study" data-choreograph data-reveal="up" ref={stageRef}>
     <div className="study-controls"><p className="eyebrow"><span>LIVE</span> / MOTION STUDY 01</p><h3>Feel the difference.</h3><p>Same movement. Different timing. Try each motion curve.</p><div className="study-options" role="group" aria-label="Motion timing">{studies.map((s,i)=><button type="button" key={s.label} aria-pressed={selected===i} onClick={()=>{setSelected(i);setRun(n=>n+1)}}><span>0{i+1}</span>{s.label}<span aria-hidden="true">{selected===i?'●':'○'}</span></button>)}</div><p className="study-detail">{study.detail}</p><button type="button" className="button secondary" onClick={()=>setRun(n=>n+1)} disabled={paused}>Replay motion <span aria-hidden="true">↻</span></button></div>
     <div className="study-stage"><div className="study-stage-top"><span>EASING / {study.label.toUpperCase()}</span><span>{study.ms} MS</span></div><div className="study-field"><div className="study-target"/><div ref={tileRef} className="study-tile" aria-hidden="true"><span>D.</span><i/></div><svg viewBox="-5 -12 110 114" className="study-curve" aria-hidden="true"><path d="M0 0V100H100" fill="none" stroke="currentColor" strokeOpacity=".2"/><polyline points={study.points} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/></svg></div><div className="study-timeline"><i ref={clockRef}/></div><div className="study-stage-bottom"><span>START</span><span>ARRIVAL</span></div></div>
   </div>
@@ -164,7 +172,7 @@ export function MotionStudy({paused}) {
 export function ProjectPrelude({projects,imageSource}){
   const frames=projects.slice(0,3).map(p=>({title:p.title,src:imageSource(p.image,960,600)})).filter(p=>p.src)
   if(!frames.length)return null
-  return <div className="project-prelude" data-choreograph aria-label="A glimpse of selected projects">
+  return <div className="project-prelude" data-choreograph data-reveal="up" aria-label="A glimpse of selected projects">
     <div className="prelude-caption"><span>FIELD NOTES / THE WORK</span><span>DESIGN IN PRACTICE / 0{frames.length}</span></div>
     <div className="prelude-images">{frames.map((p,i)=><figure key={i} className={'prelude-frame prelude-'+i}><img src={p.src} width="960" height="600" loading="lazy" decoding="async" alt={p.title+' project preview'}/><figcaption>{p.title}</figcaption></figure>)}</div>
     <div className="prelude-caption bottom"><span>THE NEXT CHAPTER</span><a href="#projects">Explore the archive <span aria-hidden="true">↓</span></a></div>
@@ -177,7 +185,7 @@ export function Voices({items,paused}){
   const voice=items[index]
   if(!voice)return null
   const next=(delta)=>setActive((index+delta+items.length)%items.length)
-  return <div className="voices" data-choreograph>
+  return <div className="voices" data-choreograph data-reveal="up">
     <div className="voices-meta"><span>PERSPECTIVES / {String(index+1).padStart(2,'0')}</span><span>{String(items.length).padStart(2,'0')} VOICES</span></div>
     <figure className={'voice '+(paused?'static':'')} key={voice._key||index}>
       <span className="voice-mark" aria-hidden="true">“</span><blockquote>{voice.quote}</blockquote><figcaption><strong>{voice.author}</strong><span>{[voice.role,voice.company].filter(Boolean).join(' · ')}</span></figcaption>

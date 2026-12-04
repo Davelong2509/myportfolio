@@ -3,7 +3,7 @@ import { mergeProjects, fallbackSkills } from './projectCatalog'
 import { SkillsShowcase } from './SkillsShowcase'
 import { CaseStudy, CommandPalette, CopyEmail, Services, CreativeLab, usePremiumMotion } from './PortfolioExtras'
 import { client, urlFor } from './client'
-import { SignatureScene } from './Experience'
+import OpeningSequence from './OpeningSequence'
 import { useJourney, ChapterRail, ProjectJourney, MotionStudy, ProjectPrelude, Voices } from './Journey'
 
 const query = `{
@@ -164,29 +164,7 @@ export default function App() {
       </div>
     </header>
     <main id="main-content">
-      <section id="dashboard" className="hero signal-hero poster-hero">
-        <div className="hero-stage">
-          <div className="poster-stage">
-            <SignatureScene motionOff={motionPaused} />
-            <div className="poster-atmosphere" aria-hidden="true"><div className="poster-orbit orbit-one"/><div className="poster-orbit orbit-two"/><div className="poster-axis"/></div>
-            <div className="shell poster-artboard">
-              <div className="poster-masthead">
-                <div><span className="poster-index">DAVE.CODES / {new Date().getFullYear()}</span><span className="poster-role">{name} — {title}</span></div>
-                <div className="poster-edition"><span className="poster-signal"/><span>DESIGN / CODE / INTERACTION</span></div>
-              </div>
-              <h1 className="poster-title"><span className="poster-word poster-first"><span>Beyond</span></span><span className="poster-word poster-last"><span>the <em>screen.</em></span></span></h1>
-              <div className="poster-side-note note-left" aria-hidden="true"><span>01 / FORM</span><span>AN EXPLORATION IN DEPTH</span></div>
-              <div className="poster-side-note note-right" aria-hidden="true"><span>02 / FUNCTION</span><span>BUILT TO BE EXPERIENCED</span></div>
-              <span className="poster-corner corner-tl" aria-hidden="true"/><span className="poster-corner corner-br" aria-hidden="true"/>
-            </div>
-          </div>
-          <div className="shell poster-strip">
-            <div className="poster-summary"><span className="poster-index">INDEPENDENT CREATIVE DEVELOPER</span><p>{hero.description || hero.headline || 'Building digital experiences where thoughtful design meets precise engineering.'}</p></div>
-            <div className="poster-inquiry"><a href="#contact">Have something in mind? <span aria-hidden="true">↗</span></a>{cv ? <a href={cv} target="_blank" rel="noopener noreferrer">Résumé ↗</a> : <a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}{hero.ctaText && safeLink(hero.ctaLink) && !['#projects','#contact'].includes(hero.ctaLink) && <a href={safeLink(hero.ctaLink)}>{hero.ctaText} ↗</a>}</div>
-            <a className="poster-enter" href="#projects"><span>Explore selected work<small>SCROLL TO DISCOVER</small></span><span className="poster-enter-arrow" aria-hidden="true">↘</span></a>
-          </div>
-        </div>
-      </section>
+      <OpeningSequence projects={projects} imageSource={imageSource} name={name} title={title} description={hero.description || hero.headline || 'I build thoughtful, responsive web experiences with an attention to detail and motion.'} onCase={openCase} paused={motionPaused} cv={cv} github={github} />
       <section id="intent" className="shell interlude" aria-label="Introduction" data-choreograph>
         <p className="eyebrow"><span>00</span> / THE INTENT</p>
         <div className="interlude-copy" data-reveal="up"><h2 className="kinetic-statement"><span>Not just how</span><span>it looks.</span><em>How it lives.</em></h2><div><p>{hero.headline || 'The web is a living medium. I approach every project as a chance to make the interface more intuitive, expressive and human.'}</p><div className="hero-profile">{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div></div></div>

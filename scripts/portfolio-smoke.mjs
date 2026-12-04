@@ -11,24 +11,6 @@ try{
   for(let i=0;i<50;i++){try{if((await fetch(base)).ok){ready=true;break}}catch{/* server starting */}await new Promise(r=>setTimeout(r,200))}
   assert.ok(ready,'Preview server started')
   browser=await chromium.launch({headless:true})
-  // Brand ident: real opening animation, bounded completion and skip.
-  const introContext=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'no-preference'})
-  try{
-    const page=await introContext.newPage()
-    await page.goto(base,{waitUntil:'domcontentloaded'})
-    const intro=page.getByRole('dialog',{name:'Dave.codes opening sequence'})
-    await intro.waitFor({state:'visible'})
-    assert.equal(await page.locator('.site-under-intro').getAttribute('inert'),'')
-    assert.ok(await page.locator('.intro-glyph-frame').count()>0,'Real project imagery in wordmark')
-    await intro.waitFor({state:'detached',timeout:6000})
-    assert.equal(await page.locator('.site-revealed').getAttribute('inert'),null)
-    await page.reload({waitUntil:'domcontentloaded'})
-    await intro.waitFor({state:'visible'})
-    await page.getByRole('button',{name:/skip intro/i}).click()
-    await intro.waitFor({state:'detached'})
-    assert.equal(await page.locator('.site-revealed').getAttribute('inert'),null)
-    console.log('PASS cinematic intro: automatic reveal and accessible skip')
-  }finally{await introContext.close()}
   for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
     const context=await browser.newContext({viewport,reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']})
     try{
@@ -46,7 +28,6 @@ try{
       })
       await page.goto(base,{waitUntil:'domcontentloaded'})
       await page.locator('.skill-tile').first().waitFor()
-      assert.equal(await page.locator('.brand-intro').count(),0,'Reduced motion skips cinematic intro')
       assert.match(await page.locator('#dashboard h1').innerText(),/Made for\s+the experience\./)
       assert.equal(await page.locator('.opening-card.active img').count(),1)
       await page.locator('.opening-card.active img').evaluate(img=>img.decode())

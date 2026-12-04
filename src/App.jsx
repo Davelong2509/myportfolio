@@ -164,20 +164,26 @@ export default function App() {
       </div>
     </header>
     <main id="main-content">
-      <section id="dashboard" className="hero signal-hero">
+      <section id="dashboard" className="hero signal-hero poster-hero">
         <div className="hero-stage">
-          <SignatureScene motionOff={motionPaused} />
-          <div className="shell hero-composition">
-            <div className="hero-film-grain" aria-hidden="true" />
-            <div className="hero-topline"><span>INDEPENDENT DEVELOPER</span><span>PORTFOLIO / {new Date().getFullYear()}</span></div>
-            <div className="hero-copy">
-              <p className="eyebrow hero-kicker"><span className="tiny-dot" /> {hero.subheading || "I'm " + name} / {title}</p>
-              <h1 className="manifesto"><span className="line-mask"><span>Beyond</span></span><span className="line-mask"><span>the <em>screen.</em></span></span></h1>
-              <p className="hero-description">{hero.description || hero.headline || 'Building digital experiences where thoughtful design meets precise engineering.'}</p>
-              <div className="actions"><a className="button primary" href="#projects">Enter the work <span aria-hidden="true">↘</span></a><a className="button secondary" href="#contact">Get in touch <span aria-hidden="true">↗</span></a></div>
-              {hero.ctaText && safeLink(hero.ctaLink) && !['#projects','#contact'].includes(hero.ctaLink) && <a className="text-link" href={safeLink(hero.ctaLink)}>{hero.ctaText} ↗</a>}
+          <div className="poster-stage">
+            <SignatureScene motionOff={motionPaused} />
+            <div className="poster-atmosphere" aria-hidden="true"><div className="poster-orbit orbit-one"/><div className="poster-orbit orbit-two"/><div className="poster-axis"/></div>
+            <div className="shell poster-artboard">
+              <div className="poster-masthead">
+                <div><span className="poster-index">DAVE.CODES / {new Date().getFullYear()}</span><span className="poster-role">{name} — {title}</span></div>
+                <div className="poster-edition"><span className="poster-signal"/><span>DESIGN / CODE / INTERACTION</span></div>
+              </div>
+              <h1 className="poster-title"><span className="poster-word poster-first"><span>Beyond</span></span><span className="poster-word poster-last"><span>the <em>screen.</em></span></span></h1>
+              <div className="poster-side-note note-left" aria-hidden="true"><span>01 / FORM</span><span>AN EXPLORATION IN DEPTH</span></div>
+              <div className="poster-side-note note-right" aria-hidden="true"><span>02 / FUNCTION</span><span>BUILT TO BE EXPERIENCED</span></div>
+              <span className="poster-corner corner-tl" aria-hidden="true"/><span className="poster-corner corner-br" aria-hidden="true"/>
             </div>
-            <div className="hero-bottomline"><a href="#projects" className="scroll-cue"><span aria-hidden="true">↓</span> SCROLL TO DISCOVER</a>{cv ? <a href={cv} target="_blank" rel="noopener noreferrer">RÉSUMÉ ↗</a> : <a href={github} target="_blank" rel="noopener noreferrer">GITHUB ↗</a>}</div>
+          </div>
+          <div className="shell poster-strip">
+            <div className="poster-summary"><span className="poster-index">INDEPENDENT CREATIVE DEVELOPER</span><p>{hero.description || hero.headline || 'Building digital experiences where thoughtful design meets precise engineering.'}</p></div>
+            <div className="poster-inquiry"><a href="#contact">Have something in mind? <span aria-hidden="true">↗</span></a>{cv ? <a href={cv} target="_blank" rel="noopener noreferrer">Résumé ↗</a> : <a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>}{hero.ctaText && safeLink(hero.ctaLink) && !['#projects','#contact'].includes(hero.ctaLink) && <a href={safeLink(hero.ctaLink)}>{hero.ctaText} ↗</a>}</div>
+            <a className="poster-enter" href="#projects"><span>Explore selected work<small>SCROLL TO DISCOVER</small></span><span className="poster-enter-arrow" aria-hidden="true">↘</span></a>
           </div>
         </div>
       </section>

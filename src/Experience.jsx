@@ -46,10 +46,10 @@ void main(){
   vec2 uv=(gl_FragCoord.xy-.5*uResolution)/uResolution.y;
   vec2 s=uv;
   float aspect=uResolution.x/uResolution.y;
-  float off=aspect>1.65 ? .36 : (aspect>1.25 ? .17 : 0.);
+  float off=0.;
   uv.x-=off;
   uv.y+=.015+uScroll*.11;
-  float zoom=1.+uScroll*.22;
+  float zoom=(aspect>1.25 ? 1.42 : 1.13)+uScroll*.18;
   vec3 ro=vec3(0.,0.,4.4);
   vec3 rd=normalize(vec3(uv*2.25/zoom,-1.8));
   float glow=exp(-2.7*length((s-vec2(off,-.02))*vec2(.86,1.)));

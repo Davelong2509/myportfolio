@@ -164,7 +164,7 @@ export default function App() {
       </div>
     </header>
     <main id="main-content">
-      <OpeningSequence projects={projects} imageSource={imageSource} name={name} title={title} description={hero.description || hero.headline || 'I build thoughtful, responsive web experiences with an attention to detail and motion.'} onCase={openCase} paused={motionPaused} cv={cv} github={github} />
+      <OpeningSequence title={title} paused={motionPaused} />
       <section id="intent" className="shell interlude" aria-label="Introduction" data-choreograph>
         <p className="eyebrow"><span>00</span> / THE INTENT</p>
         <div className="interlude-copy" data-reveal="up"><h2 className="kinetic-statement"><span>Not just how</span><span>it looks.</span><em>How it lives.</em></h2><div><p>{hero.headline || 'The web is a living medium. I approach every project as a chance to make the interface more intuitive, expressive and human.'}</p><div className="hero-profile">{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div></div></div>

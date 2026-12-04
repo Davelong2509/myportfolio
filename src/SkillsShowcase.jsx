@@ -2,7 +2,7 @@ import { FaHtml5, FaCss3Alt, FaJs, FaReact, FaNodeJs, FaGitAlt, FaWordpress, FaC
 import { SiSolidity, SiTypescript, SiTailwindcss, SiNextdotjs, SiSanity, SiFigma } from 'react-icons/si'
 
 const icons = [
-  [/html/i,FaHtml5,'#f18b65'],[/css3?|stylesheet/i,FaCss3Alt,'#80b8ff'],[/tailwind/i,SiTailwindcss,'#74e4e9'],
+  [/html/i,FaHtml5,'#f18b65'],[/tailwind/i,SiTailwindcss,'#74e4e9'],[/css3?|stylesheet/i,FaCss3Alt,'#80b8ff'],
   [/typescript|^ts$/i,SiTypescript,'#8ebdff'],[/javascript|^js$/i,FaJs,'#f3dd79'],
   [/next/i,SiNextdotjs,'#e7e9f0'],[/react/i,FaReact,'#88daff'],[/node/i,FaNodeJs,'#a0d19a'],
   [/solidity/i,SiSolidity,'#c0b7ef'],[/sanity/i,SiSanity,'#ff9d8c'],[/figma/i,SiFigma,'#d7a4ff'],

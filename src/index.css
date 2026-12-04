@@ -786,3 +786,79 @@ html:has(.journey[data-motion=off]){scroll-behavior:auto}
  .journey .nav-links>a{padding:11px 12px}
  .journey .quick-command,.journey .mobile-motion{text-align:left;border-radius:6px;padding:12px}
 }
+
+/* Poster 01 — a single typographic composition, not a split hero. */
+.journey .poster-hero{padding:0}
+.journey .poster-hero .hero-stage{display:block;min-height:0;height:auto;padding:0;overflow:visible;background:#090a10}
+.poster-stage{position:relative;isolation:isolate;min-height:clamp(490px,calc(100svh - 230px),850px);overflow:hidden;border-bottom:1px solid #c0cfff26;background:#101521}
+.poster-stage .signature-scene{position:absolute;inset:0;width:100%;height:100%;max-width:none;min-height:0;z-index:0;display:block;border:0;background:radial-gradient(ellipse at center,#293654,#0b0e17 76%)}
+.poster-stage .signature-canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster-stage .signature-fallback{position:absolute;inset:0;display:grid;place-items:center}
+.poster-stage .signature-fallback svg{position:static;inset:auto;transform:none;width:auto;height:60%;max-width:65%;max-height:70%;object-fit:contain}
+.poster-stage .scene-vignette{position:absolute;inset:0;background:linear-gradient(180deg,#080b1369 0%,transparent 33%,transparent 66%,#080b1399 100%);pointer-events:none}
+.poster-stage .scene-controls{position:absolute;z-index:6;left:50%;right:auto;bottom:13px;top:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 36px);display:flex;justify-content:center;align-items:center;gap:13px;padding:0;border:0;background:none}
+.poster-stage .scene-caption{font-size:8px;white-space:nowrap;color:#aebbd1}
+.poster-stage .scene-buttons{display:flex;gap:5px;align-items:center}
+.poster-stage .scene-buttons button{font-size:8px;padding:6px 10px;min-height:28px;background:#0c1021b8;white-space:nowrap}
+.poster-atmosphere{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.poster-orbit{position:absolute;left:50%;top:50%;width:min(76%,1060px);height:42%;border:1px solid #afc2ff22;border-radius:50%;transform:translate(-50%,-50%) rotate(-12deg)}
+.poster-orbit.orbit-two{width:min(61%,870px);height:60%;transform:translate(-50%,-50%) rotate(24deg);border-color:#afc2ff14}
+.poster-axis{position:absolute;inset:18% 50%;border-left:1px solid #afc2ff16}
+.poster-artboard{position:absolute;inset:0;z-index:2;pointer-events:none;display:block}
+.poster-masthead{position:absolute;top:23px;left:0;right:0;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:0 0 12px;border-bottom:1px solid #d9e2ff1d;animation:poster-caption-in .8s .12s both}
+.poster-masthead>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.poster-index,.poster-edition,.poster-side-note{font:10px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em;color:#bbc8df}
+.poster-role{font-size:12px;font-weight:500;color:#f0f2f8}
+.poster-edition{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.poster-signal{width:6px;height:6px;background:#c5d5ff;box-shadow:0 0 11px #a3bbff;border-radius:50%}
+.journey .poster-hero .poster-title{position:absolute;inset:76px 0 55px;display:flex;flex-direction:column;justify-content:space-between;margin:0;font-size:clamp(88px,14.1vw,218px);font-weight:500;line-height:.86;letter-spacing:-.085em;color:#f3f0ea;pointer-events:none;text-shadow:0 3px 35px #080b145e}
+.poster-word{display:block;white-space:nowrap;overflow:visible;animation:poster-unveil 1.25s cubic-bezier(.16,1,.3,1) both;transform-origin:center}
+.poster-word>span{display:block}
+.poster-word.poster-first{align-self:flex-start;animation-delay:.08s}
+.poster-word.poster-last{align-self:flex-end;animation-delay:.25s}
+.poster-word em{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400;letter-spacing:-.09em;color:#c0ceff}
+.poster-side-note{position:absolute;top:49%;display:grid;gap:5px;font-size:9px;animation:poster-caption-in 1s .65s both}
+.poster-side-note span:last-child{font-size:8px;color:#9aa9c6;letter-spacing:.08em}
+.note-left{left:0}
+.note-right{right:0;text-align:right}
+.poster-corner{position:absolute;width:15px;height:15px;border-color:#c3d0f94f;border-style:solid;border-width:0}
+.corner-tl{top:64px;left:-10px;border-top-width:1px;border-left-width:1px}
+.corner-br{bottom:44px;right:-10px;border-bottom-width:1px;border-right-width:1px}
+.poster-strip{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,.85fr) minmax(0,1fr);align-items:center;gap:clamp(18px,4vw,68px);min-height:144px;padding-block:23px 27px}
+.poster-summary{display:grid;gap:9px}
+.poster-summary .poster-index{color:#a6b4cf;font-size:9px}
+.poster-summary p{margin:0;color:#c9cbd4;font-size:clamp(13px,1.1vw,16px);line-height:1.65;max-width:530px}
+.poster-inquiry{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.poster-inquiry a{font-size:12px;line-height:1.5;color:#dbe3f8;transition:color .2s}
+.poster-inquiry a:hover{color:white}
+.poster-enter{display:flex;justify-content:space-between;gap:15px;align-items:center;border:1px solid #b6c8ff47;padding:13px 15px 13px 19px;border-radius:80px;color:#f1eee8;background:#ffffff04;transition:background .35s,border-color .35s;min-width:0}
+.poster-enter>span:first-child{display:grid;gap:5px;font-size:clamp(12px,1.12vw,15px);font-weight:500}
+.poster-enter small{font:8px/1.5 ui-monospace,monospace;color:#abb9d3;letter-spacing:.08em}
+.poster-enter-arrow{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:50%;background:#e4e9fc;color:#0c1020;font-size:24px;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.poster-enter:hover{border-color:#c4d2ff;background:#b6c8ff13}
+.poster-enter:hover .poster-enter-arrow{transform:rotate(-35deg)}
+@keyframes poster-unveil{from{clip-path:inset(100% -10% -10% -10%);transform:translateY(18px) scale(.985);opacity:0}to{clip-path:inset(-12% -10% -14% -10%);transform:none;opacity:1}}
+@keyframes poster-caption-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-width:1020px){.journey .poster-hero .poster-title{font-size:clamp(79px,14.3vw,146px)}.poster-stage{min-height:clamp(475px,calc(100svh - 245px),710px)}.poster-strip{gap:20px;grid-template-columns:minmax(0,1.5fr) minmax(0,.75fr) minmax(0,1fr)}.poster-side-note span:last-child{display:none}}
+@media(max-width:760px){
+ .poster-stage{min-height:clamp(390px,116vw,540px)}
+ .poster-masthead{top:17px;gap:10px;padding-bottom:10px}
+ .poster-masthead>div:first-child{display:grid;gap:4px}
+ .poster-index{font-size:9px}.poster-role{font-size:11px}
+ .poster-edition{font-size:8px;gap:5px;max-width:108px;white-space:normal;text-align:right}
+ .journey .poster-hero .poster-title{inset:86px 0 57px;font-size:clamp(53px,15.7vw,110px);letter-spacing:-.08em}
+ .poster-side-note{display:none}
+ .poster-orbit{width:94%;height:37%}.poster-orbit.orbit-two{width:80%;height:49%}
+ .poster-stage .signature-fallback svg{height:47%;max-width:75%}
+ .poster-stage .scene-controls{gap:7px;bottom:12px}
+ .poster-stage .scene-caption{font-size:7px}.poster-stage .scene-buttons button{font-size:7px;padding:6px 7px}
+ .poster-corner{display:none}
+ .poster-strip{grid-template-columns:1fr;gap:18px;padding-block:21px 24px}
+ .poster-inquiry{flex-direction:row;flex-wrap:wrap;justify-content:space-between;gap:10px 15px;order:2}
+ .poster-enter{order:1;width:100%;box-sizing:border-box;padding:10px 12px 10px 17px}
+ .poster-enter>span:first-child{font-size:15px}
+ .poster-summary p{font-size:14px;max-width:100%}
+}
+@media(max-width:360px){.poster-stage{min-height:385px}.journey .poster-hero .poster-title{font-size:15.3vw}.poster-stage .scene-caption{display:none}}
+@media(prefers-reduced-motion:reduce){.poster-word,.poster-masthead,.poster-side-note{animation:none;clip-path:none;opacity:1;transform:none}.poster-enter-arrow{transition:none}}
+.journey[data-motion=off] .poster-word,.journey[data-motion=off] .poster-masthead,.journey[data-motion=off] .poster-side-note{animation:none;clip-path:none;opacity:1;transform:none}

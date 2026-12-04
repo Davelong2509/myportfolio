@@ -92,7 +92,7 @@ export function ProjectJourney({projects, imageSource, safeLink, paused}) {
   const project=projects[index]
   return <div ref={ref} className="project-journey" style={{'--work-tone':palettes[index%palettes.length]}}>
     <div className="work-stage" aria-hidden="true">
-      <div className="work-stage-top"><span>PROJECT ARCHIVE / SELECTED WORK</span><span>0{index+1} — {String(projects.length).padStart(2,'0')}</span></div>
+      <div className="work-stage-top"><span>PROJECT ARCHIVE / SELECTED WORK</span><span>{String(index+1).padStart(2,'0')} — {String(projects.length).padStart(2,'0')}</span></div>
       <div className="work-halo"/>
       <div className="work-deck">
         {projects.map((p,i)=>{
@@ -135,20 +135,53 @@ const studies=[
 export function MotionStudy({paused}) {
   const [selected,setSelected]=useState(0)
   const [run,setRun]=useState(0)
+  const [seen,setSeen]=useState(false)
+  const stageRef=useRef(null)
   const tileRef=useRef(null)
   const clockRef=useRef(null)
   const study=studies[selected]
   useEffect(()=>{
+    if(typeof IntersectionObserver==='undefined'){setSeen(true);return}
+    const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){setSeen(true);observer.disconnect()}},{threshold:.35})
+    if(stageRef.current)observer.observe(stageRef.current)
+    return()=>observer.disconnect()
+  },[])
+  useEffect(()=>{
     const tile=tileRef.current,clock=clockRef.current
-    if(!tile||!clock)return
+    if(!tile||!clock||!seen)return
     const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if(paused||reduced||!tile.animate){tile.style.transform='none';clock.style.transform='scaleX(1)';return}
     const a=tile.animate([{transform:'translateX(-110%) rotate(-12deg) scale(.72)',opacity:.35},{transform:'translateX(0) rotate(0) scale(1)',opacity:1}],{duration:study.ms,easing:study.curve,fill:'both'})
     const b=clock.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:study.ms,easing:'linear',fill:'both'})
     return()=>{a.cancel();b.cancel()}
-  },[run,selected,paused,study])
-  return <div className="motion-study" data-choreograph>
+  },[run,selected,paused,study,seen])
+  return <div className="motion-study" data-choreograph ref={stageRef}>
     <div className="study-controls"><p className="eyebrow"><span>LIVE</span> / MOTION STUDY 01</p><h3>Feel the difference.</h3><p>Same movement. Different timing. Try each motion curve.</p><div className="study-options" role="group" aria-label="Motion timing">{studies.map((s,i)=><button type="button" key={s.label} aria-pressed={selected===i} onClick={()=>{setSelected(i);setRun(n=>n+1)}}><span>0{i+1}</span>{s.label}<span aria-hidden="true">{selected===i?'●':'○'}</span></button>)}</div><p className="study-detail">{study.detail}</p><button type="button" className="button secondary" onClick={()=>setRun(n=>n+1)} disabled={paused}>Replay motion <span aria-hidden="true">↻</span></button></div>
     <div className="study-stage"><div className="study-stage-top"><span>EASING / {study.label.toUpperCase()}</span><span>{study.ms} MS</span></div><div className="study-field"><div className="study-target"/><div ref={tileRef} className="study-tile" aria-hidden="true"><span>D.</span><i/></div><svg viewBox="-5 -12 110 114" className="study-curve" aria-hidden="true"><path d="M0 0V100H100" fill="none" stroke="currentColor" strokeOpacity=".2"/><polyline points={study.points} fill="none" stroke="currentColor" strokeWidth="1.5" vectorEffect="non-scaling-stroke"/></svg></div><div className="study-timeline"><i ref={clockRef}/></div><div className="study-stage-bottom"><span>START</span><span>ARRIVAL</span></div></div>
+  </div>
+}
+
+export function ProjectPrelude({projects,imageSource}){
+  const frames=projects.slice(0,3).map(p=>({title:p.title,src:imageSource(p.image,960,600)})).filter(p=>p.src)
+  if(!frames.length)return null
+  return <div className="project-prelude" data-choreograph aria-label="A glimpse of selected projects">
+    <div className="prelude-caption"><span>FIELD NOTES / THE WORK</span><span>DESIGN IN PRACTICE / 0{frames.length}</span></div>
+    <div className="prelude-images">{frames.map((p,i)=><figure key={i} className={'prelude-frame prelude-'+i}><img src={p.src} width="960" height="600" loading="lazy" decoding="async" alt={p.title+' project preview'}/><figcaption>{p.title}</figcaption></figure>)}</div>
+    <div className="prelude-caption bottom"><span>THE NEXT CHAPTER</span><a href="#projects">Explore the archive <span aria-hidden="true">↓</span></a></div>
+  </div>
+}
+
+export function Voices({items,paused}){
+  const [active,setActive]=useState(0)
+  const index=Math.min(active,Math.max(0,items.length-1))
+  const voice=items[index]
+  if(!voice)return null
+  const next=(delta)=>setActive((index+delta+items.length)%items.length)
+  return <div className="voices" data-choreograph>
+    <div className="voices-meta"><span>PERSPECTIVES / {String(index+1).padStart(2,'0')}</span><span>{String(items.length).padStart(2,'0')} VOICES</span></div>
+    <figure className={'voice '+(paused?'static':'')} key={voice._key||index}>
+      <span className="voice-mark" aria-hidden="true">“</span><blockquote>{voice.quote}</blockquote><figcaption><strong>{voice.author}</strong><span>{[voice.role,voice.company].filter(Boolean).join(' · ')}</span></figcaption>
+    </figure>
+    {items.length>1&&<div className="voices-nav"><div className="voices-steps" aria-label="Choose testimonial">{items.map((v,i)=><button key={v._key||i} type="button" aria-pressed={i===index} onClick={()=>setActive(i)} aria-label={'Show testimonial '+(i+1)}>{String(i+1).padStart(2,'0')}</button>)}</div><div className="voices-arrows"><button type="button" onClick={()=>next(-1)} aria-label="Previous testimonial">←</button><button type="button" onClick={()=>next(1)} aria-label="Next testimonial">→</button></div></div>}
   </div>
 }

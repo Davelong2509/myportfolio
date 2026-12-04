@@ -1,1 +1,18 @@
-{}
+{
+  "mojito": {
+    "desktop": "/project-shots/mojito-desktop.jpg",
+    "mobile": "/project-shots/mojito-mobile.jpg"
+  },
+  "cityhamlets": {
+    "desktop": "/project-shots/cityhamlets-desktop.jpg",
+    "mobile": "/project-shots/cityhamlets-mobile.jpg"
+  },
+  "savvysphere": {
+    "desktop": "/project-shots/savvysphere-desktop.jpg",
+    "mobile": "/project-shots/savvysphere-mobile.jpg"
+  },
+  "cityandbeyond": {
+    "desktop": "/project-shots/cityandbeyond-desktop.jpg",
+    "mobile": "/project-shots/cityandbeyond-mobile.jpg"
+  }
+}

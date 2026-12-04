@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-const chapters = [['dashboard','Opening'],['intent','Manifesto'],['projects','Selected work'],['about','The human'],['skills','The craft'],['testimonials','Perspectives'],['contact','Next chapter']]
+const chapters = [['dashboard','Opening'],['intent','Manifesto'],['projects','Selected work'],['about','The human'],['skills','The craft'],['lab','Experiments'],['services','Services'],['testimonials','Perspectives'],['contact','Next chapter']]
 const clamp = (n) => Math.max(0,Math.min(1,n))
 
 export function useJourney(version, paused) {
@@ -67,7 +67,7 @@ export function ChapterRail({active, hasTestimonials, paused, onToggle}) {
 // Native vertical scrolling moves a persistent visual stage through the real
 // Sanity projects. Text and links stay in the document, with no wheel interception.
 const palettes=['#697fa9','#c08b62','#789f94','#a990b7','#b7a16e']
-export function ProjectJourney({projects, imageSource, safeLink, paused}) {
+export function ProjectJourney({projects, imageSource, safeLink, paused, onCase}) {
   const ref=useRef(null)
   const [active,setActive]=useState(0)
   const activeRef=useRef(0)
@@ -125,7 +125,7 @@ export function ProjectJourney({projects, imageSource, safeLink, paused}) {
           <h3>{p.title}</h3><p>{p.description}</p>
           <div className="story-image" data-hover-panel>{src?<img src={src} alt={p.title+' project preview'} width="1440" height="900" loading="lazy" decoding="async"/>:<div className="exhibit-placeholder" aria-hidden="true">D/</div>}</div>
           <div className="tags">{(Array.isArray(p.tags)?p.tags:[]).map((tag,n)=><span key={n}>{tag}</span>)}</div>
-          <div className="story-actions">{href&&<a className="button secondary exhibit-link" href={href} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>}{p.repo&&safeLink(p.repo)&&<a className="button secondary exhibit-link" href={safeLink(p.repo)} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>}</div>
+          <div className="story-actions"><button type="button" className="button primary exhibit-link" onClick={()=>onCase(p)}>View project details <span aria-hidden="true">↗</span></button>{href&&<a className="button secondary exhibit-link" href={href} target="_blank" rel="noopener noreferrer">Visit website <span aria-hidden="true">↗</span></a>}{p.repo&&safeLink(p.repo)&&<a className="button secondary exhibit-link" href={safeLink(p.repo)} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>}</div>
         </article>
       })}
     </div>

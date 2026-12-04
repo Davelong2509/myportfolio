@@ -778,3 +778,11 @@ html:has(.journey[data-motion=off]){scroll-behavior:auto}
 @media(prefers-reduced-motion:reduce){.portfolio-dialog[open]{animation:none}.journey main section:not(#dashboard) .button,.service-action,.footer-display{translate:none}.service-row:hover h3{transform:none}}
 .portfolio-dialog.motion-off[open]{animation:none}
 .journey[data-motion=off] main section:not(#dashboard) .button,.journey[data-motion=off] .service-action,.journey[data-motion=off] .footer-display{translate:none}
+
+@media(min-width:761px) and (max-width:1020px){
+ .journey .menu-toggle{display:inline-flex;align-items:center;gap:10px}
+ .journey .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:#10121a;border-bottom:1px solid #ffffff25;padding:16px 32px 22px}
+ .journey .nav-links.open{display:flex;flex-direction:column;align-items:stretch;gap:4px}
+ .journey .nav-links>a{padding:11px 12px}
+ .journey .quick-command,.journey .mobile-motion{text-align:left;border-radius:6px;padding:12px}
+}

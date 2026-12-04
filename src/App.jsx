@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { client, urlFor } from './client'
+import { ParticleSculpture, useExperienceMotion } from './Experience'
 
 const query = `{
   "hero": *[_type == "hero"][0]{name,title,headline,subheading,description,contactInfo[]{_key,title,href},techStack[]{_key,name,level},cvFile{asset->{url}},ctaText,ctaLink,stats[]{_key,title,value,unit}},
@@ -97,6 +98,7 @@ export default function App() {
   const [attempt, setAttempt] = useState(0)
   const [menuOpen, setMenuOpen] = useState(false)
   const [filter, setFilter] = useState('')
+  useExperienceMotion(loadState + ':' + filter)
   useEffect(() => {
     let active = true
     client.fetch(query).then((result) => {
@@ -122,11 +124,12 @@ export default function App() {
   const heroContacts = list(hero.contactInfo)
   const stats = list(hero.stats)
 
-  return <div className="portfolio">
+  return <div className="portfolio experience">
+    <div className="page-progress" aria-hidden="true" />
     <a href="#main-content" className="skip-link">Skip to content</a>
     <header className="site-header">
       <div className="shell nav-inner">
-        <a className="wordmark" href="#dashboard" aria-label="Dave codes home"><span className="logo-mark" aria-hidden="true">D.</span> dave<span className="accent">.codes</span></a>
+        <a className="wordmark" href="#dashboard" aria-label="Dave codes home"><span className="logo-mark" aria-hidden="true">D/</span> DAVE<span className="accent">.CODES</span></a>
         <button type="button" className="menu-toggle" aria-controls="main-nav" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span></button>
         <nav id="main-nav" className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation" onKeyDown={(e) => { if (e.key === 'Escape') { setMenuOpen(false); document.querySelector('.menu-toggle')?.focus() } }}>
           {nav.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)}>{label}</a>)}
@@ -136,24 +139,23 @@ export default function App() {
     </header>
     <main id="main-content">
       <section id="dashboard" className="hero shell">
-        <div className="hero-copy">
-          <p className="eyebrow"><span className="status-dot" /> {title}</p>
-          <h1>{hero.subheading || "Hey, I'm " + name + '.'}<span>{hero.headline || 'Building digital experiences that make a difference.'}</span></h1>
-          <p className="hero-description">{hero.description || 'I build thoughtful, responsive web interfaces that bring ideas to life.'}</p>
-          <div className="actions"><a className="button primary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a><a className="button secondary" href="#contact">Get in touch <span aria-hidden="true">→</span></a></div>
-          {hero.ctaText && safeLink(hero.ctaLink) && !['#projects','#contact'].includes(hero.ctaLink) && <a className="text-link" href={safeLink(hero.ctaLink)}>{hero.ctaText} ↗</a>}
+        <div className="hero-topline"><span><i className="status-dot" /> INDEPENDENT PORTFOLIO</span><span>DESIGN / CODE / INTERACTION</span><span>01 — {new Date().getFullYear()}</span></div>
+        <div className="hero-stage">
+          <div className="hero-copy">
+            <p className="eyebrow hero-kicker">{hero.subheading || "Hi, I'm " + name} <span>/</span> {title}</p>
+            <h1 className="manifesto"><span className="line-mask"><span>Digital things.</span></span><span className="line-mask"><span>Human <em>feel.</em></span></span></h1>
+            <p className="hero-description">{hero.description || hero.headline || 'Thoughtful interfaces, expressive interactions and responsive web experiences.'}</p>
+            <div className="actions"><a className="button primary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a><a className="button secondary" href="#contact">Get in touch <span aria-hidden="true">→</span></a></div>
+            {hero.ctaText && safeLink(hero.ctaLink) && !['#projects','#contact'].includes(hero.ctaLink) && <a className="text-link" href={safeLink(hero.ctaLink)}>{hero.ctaText} ↗</a>}
+          </div>
+          <ParticleSculpture />
         </div>
-        <aside className="hero-panel" aria-label="Developer profile">
-          <div className="panel-top"><span>DEVELOPER PROFILE</span><span>✳</span></div>
-          <div className="profile-symbol" aria-hidden="true"><span>&lt;</span><span>/</span><span>&gt;</span></div>
-          <h2>{name}</h2><p>{title}</p>
-          <div className="profile-meta">{heroContacts.map((item, i) => <div key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</div>)}</div>
-          {tech.length > 0 && <div className="tags">{tech.map((item, i) => <span key={item._key || i}>{item.name}</span>)}</div>}
-          {cv && <a className="text-link" href={cv} target="_blank" rel="noopener noreferrer">View / download résumé ↗</a>}
-        </aside>
+        <div className="hero-bottomline"><a href="#projects" className="scroll-cue"><span aria-hidden="true">↓</span> SCROLL TO EXPLORE</a><span>BASED ON THE WEB / BUILT WITH INTENTION</span>{cv ? <a href={cv} target="_blank" rel="noopener noreferrer">RÉSUMÉ ↗</a> : <a href={github} target="_blank" rel="noopener noreferrer">GITHUB ↗</a>}</div>
+        <div className="hero-profile"><span>{name} / {title}</span>{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div>
         {stats.length > 0 && <div className="stats">{stats.map((stat, i) => <div key={stat._key || i}><strong>{stat.value}<small> {stat.unit}</small></strong><span>{stat.title}</span></div>)}</div>}
       </section>
       {loadState === 'error' && <div className="shell"><p className="notice" role="status">Some portfolio content is temporarily unavailable. <button className="text-link" onClick={() => { setLoadState('loading'); setAttempt((n) => n + 1) }}>Retry loading</button></p></div>}
+      <div className="identity-band shell" aria-label="Creative approach"><span>DESIGN WITH PURPOSE.</span><span aria-hidden="true">✳</span><span>BUILD WITH PRECISION.</span><span aria-hidden="true">✳</span><span>MAKE IT FEEL ALIVE.</span></div>
       <section id="projects" className="section shell">
         <SectionHeading index="01" label="Selected work" title={work.title || 'Work worth exploring.'} description={work.description || 'A selection of projects, experiments and digital experiences.'} />
         {tags.length > 0 && <div className="filters" aria-label="Filter projects">{['', ...tags].map((tag) => <button type="button" key={tag} aria-pressed={filter === tag} className={filter === tag ? 'active' : ''} onClick={() => setFilter(tag)}>{tag || 'All projects'}</button>)}</div>}
@@ -161,7 +163,7 @@ export default function App() {
           const src = imageSource(project.image, 960, 600)
           const href = safeLink(project.link)
           return <article className="project-card" key={project._key || project.title || i}>
-            <div className="project-media">{src ? <img src={src} alt={project.title ? project.title + ' project preview' : 'Project preview'} width="960" height="600" loading="lazy" decoding="async" /> : <span aria-hidden="true">&lt;/&gt;</span>}</div>
+            <div className="project-media"><div className="project-index" aria-hidden="true">PROJECT / {String(i + 1).padStart(2, '0')}</div>{src ? <img src={src} alt={project.title ? project.title + ' project preview' : 'Project preview'} width="960" height="600" loading="lazy" decoding="async" /> : <span aria-hidden="true">&lt;/&gt;</span>}</div>
             <div className="project-body"><div className="project-heading"><h3>{project.title}</h3>{href && <a className="project-arrow" href={href} target="_blank" rel="noopener noreferrer" aria-label={'View ' + project.title}>↗</a>}</div>
               <p>{project.description}</p><div className="tags">{list(project.tags).map((tag, n) => <span key={n}>{tag}</span>)}</div>
               {href && <a className="text-link" href={href} target="_blank" rel="noopener noreferrer">View project ↗</a>}
@@ -189,6 +191,6 @@ export default function App() {
         <div className="contact-grid"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
       </section>
     </main>
-    <footer className="site-footer"><div className="shell footer-inner"><div><a className="wordmark" href="#dashboard"><span className="logo-mark">D.</span> dave<span className="accent">.codes</span></a><p>© {new Date().getFullYear()} {name}. All rights reserved.</p></div><Links items={footer.socialLinks} /><Links items={footer.legalLinks} /><a className="text-link" href="#dashboard">Back to top ↑</a></div></footer>
+    <footer className="site-footer"><div className="shell footer-display" aria-hidden="true">DAVE<span>.CODES</span></div><div className="shell footer-inner"><div><a className="wordmark" href="#dashboard"><span className="logo-mark">D.</span> dave<span className="accent">.codes</span></a><p>© {new Date().getFullYear()} {name}. All rights reserved.</p></div><Links items={footer.socialLinks} /><Links items={footer.legalLinks} /><a className="text-link" href="#dashboard">Back to top ↑</a></div></footer>
   </div>
 }

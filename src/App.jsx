@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { client, urlFor } from './client'
-import { ParticleSculpture, useExperienceMotion } from './Experience'
+import { SignatureScene, useExperienceMotion } from './Experience'
 
 const query = `{
   "hero": *[_type == "hero"][0]{name,title,headline,subheading,description,contactInfo[]{_key,title,href},techStack[]{_key,name,level},cvFile{asset->{url}},ctaText,ctaLink,stats[]{_key,title,value,unit}},
@@ -124,12 +124,12 @@ export default function App() {
   const heroContacts = list(hero.contactInfo)
   const stats = list(hero.stats)
 
-  return <div className="portfolio experience">
+  return <div className="portfolio experience signal">
     <div className="page-progress" aria-hidden="true" />
     <a href="#main-content" className="skip-link">Skip to content</a>
     <header className="site-header">
       <div className="shell nav-inner">
-        <a className="wordmark" href="#dashboard" aria-label="Dave codes home"><span className="logo-mark" aria-hidden="true">D/</span> DAVE<span className="accent">.CODES</span></a>
+        <a className="wordmark" href="#dashboard" aria-label="Dave codes home"><span className="logo-mark" aria-hidden="true">D</span> DAVE<span className="accent">.CODES</span></a>
         <button type="button" className="menu-toggle" aria-controls="main-nav" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span></button>
         <nav id="main-nav" className={menuOpen ? 'nav-links open' : 'nav-links'} aria-label="Main navigation" onKeyDown={(e) => { if (e.key === 'Escape') { setMenuOpen(false); document.querySelector('.menu-toggle')?.focus() } }}>
           {nav.map(([id, label]) => <a key={id} href={'#' + id} onClick={() => setMenuOpen(false)}>{label}</a>)}
@@ -138,42 +138,54 @@ export default function App() {
       </div>
     </header>
     <main id="main-content">
-      <section id="dashboard" className="hero shell">
-        <div className="hero-topline"><span><i className="status-dot" /> INDEPENDENT PORTFOLIO</span><span>DESIGN / CODE / INTERACTION</span><span>01 — {new Date().getFullYear()}</span></div>
+      <section id="dashboard" className="hero signal-hero">
         <div className="hero-stage">
-          <div className="hero-copy">
-            <p className="eyebrow hero-kicker">{hero.subheading || "Hi, I'm " + name} <span>/</span> {title}</p>
-            <h1 className="manifesto"><span className="line-mask"><span>Digital things.</span></span><span className="line-mask"><span>Human <em>feel.</em></span></span></h1>
-            <p className="hero-description">{hero.description || hero.headline || 'Thoughtful interfaces, expressive interactions and responsive web experiences.'}</p>
-            <div className="actions"><a className="button primary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a><a className="button secondary" href="#contact">Get in touch <span aria-hidden="true">→</span></a></div>
-            {hero.ctaText && safeLink(hero.ctaLink) && !['#projects','#contact'].includes(hero.ctaLink) && <a className="text-link" href={safeLink(hero.ctaLink)}>{hero.ctaText} ↗</a>}
+          <SignatureScene />
+          <div className="shell hero-composition">
+            <div className="hero-topline"><span>INDEPENDENT DEVELOPER</span><span>PORTFOLIO / {new Date().getFullYear()}</span></div>
+            <div className="hero-copy">
+              <p className="eyebrow hero-kicker"><span className="tiny-dot" /> {hero.subheading || "I'm " + name} / {title}</p>
+              <h1 className="manifesto"><span className="line-mask"><span>Beyond</span></span><span className="line-mask"><span>the <em>screen.</em></span></span></h1>
+              <p className="hero-description">{hero.description || hero.headline || 'Building digital experiences where thoughtful design meets precise engineering.'}</p>
+              <div className="actions"><a className="button primary" href="#projects">Enter the work <span aria-hidden="true">↘</span></a><a className="button secondary" href="#contact">Get in touch <span aria-hidden="true">↗</span></a></div>
+              {hero.ctaText && safeLink(hero.ctaLink) && !['#projects','#contact'].includes(hero.ctaLink) && <a className="text-link" href={safeLink(hero.ctaLink)}>{hero.ctaText} ↗</a>}
+            </div>
+            <div className="hero-bottomline"><a href="#projects" className="scroll-cue"><span aria-hidden="true">↓</span> SCROLL TO DISCOVER</a>{cv ? <a href={cv} target="_blank" rel="noopener noreferrer">RÉSUMÉ ↗</a> : <a href={github} target="_blank" rel="noopener noreferrer">GITHUB ↗</a>}</div>
           </div>
-          <ParticleSculpture />
         </div>
-        <div className="hero-bottomline"><a href="#projects" className="scroll-cue"><span aria-hidden="true">↓</span> SCROLL TO EXPLORE</a><span>BASED ON THE WEB / BUILT WITH INTENTION</span>{cv ? <a href={cv} target="_blank" rel="noopener noreferrer">RÉSUMÉ ↗</a> : <a href={github} target="_blank" rel="noopener noreferrer">GITHUB ↗</a>}</div>
-        <div className="hero-profile"><span>{name} / {title}</span>{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div>
+      </section>
+      <section className="shell interlude" aria-label="Introduction">
+        <p className="eyebrow"><span>00</span> / THE INTENT</p>
+        <div className="interlude-copy"><h2>Not just how it looks.<br/><em>How it lives.</em></h2><div><p>{hero.headline || 'The web is a living medium. I approach every project as a chance to make the interface more intuitive, expressive and human.'}</p><div className="hero-profile">{heroContacts.map((item, i) => <span key={item._key || i}>{safeLink(item.href) ? <a href={safeLink(item.href)}>{item.title} ↗</a> : item.title}</span>)}</div></div></div>
         {stats.length > 0 && <div className="stats">{stats.map((stat, i) => <div key={stat._key || i}><strong>{stat.value}<small> {stat.unit}</small></strong><span>{stat.title}</span></div>)}</div>}
       </section>
       {loadState === 'error' && <div className="shell"><p className="notice" role="status">Some portfolio content is temporarily unavailable. <button className="text-link" onClick={() => { setLoadState('loading'); setAttempt((n) => n + 1) }}>Retry loading</button></p></div>}
-      <div className="identity-band shell" aria-label="Creative approach"><span>DESIGN WITH PURPOSE.</span><span aria-hidden="true">✳</span><span>BUILD WITH PRECISION.</span><span aria-hidden="true">✳</span><span>MAKE IT FEEL ALIVE.</span></div>
-      <section id="projects" className="section shell">
-        <SectionHeading index="01" label="Selected work" title={work.title || 'Work worth exploring.'} description={work.description || 'A selection of projects, experiments and digital experiences.'} />
+      <section id="projects" className="section shell exhibition">
+        <SectionHeading index="01" label="Selected work" title="The work." description={work.description || 'A selection of projects, experiments and digital experiences.'} />
         {tags.length > 0 && <div className="filters" aria-label="Filter projects">{['', ...tags].map((tag) => <button type="button" key={tag} aria-pressed={filter === tag} className={filter === tag ? 'active' : ''} onClick={() => setFilter(tag)}>{tag || 'All projects'}</button>)}</div>}
-        <div className="project-grid">{shown.map((project, i) => {
-          const src = imageSource(project.image, 960, 600)
+        <div className="exhibit-list">{shown.map((project, i) => {
+          const src = imageSource(project.image, 1440, 900)
           const href = safeLink(project.link)
-          return <article className="project-card" key={project._key || project.title || i}>
-            <div className="project-media"><div className="project-index" aria-hidden="true">PROJECT / {String(i + 1).padStart(2, '0')}</div>{src ? <img src={src} alt={project.title ? project.title + ' project preview' : 'Project preview'} width="960" height="600" loading="lazy" decoding="async" /> : <span aria-hidden="true">&lt;/&gt;</span>}</div>
-            <div className="project-body"><div className="project-heading"><h3>{project.title}</h3>{href && <a className="project-arrow" href={href} target="_blank" rel="noopener noreferrer" aria-label={'View ' + project.title}>↗</a>}</div>
-              <p>{project.description}</p><div className="tags">{list(project.tags).map((tag, n) => <span key={n}>{tag}</span>)}</div>
-              {href && <a className="text-link" href={href} target="_blank" rel="noopener noreferrer">View project ↗</a>}
+          return <article className="exhibit" key={project._key || project.title || i}>
+            <div className="exhibit-copy">
+              <div className="exhibit-number"><span>NO.</span>{String(i + 1).padStart(2, '0')}<span> / {String(shown.length).padStart(2, '0')}</span></div>
+              <h3>{project.title}</h3>
+              <p>{project.description}</p>
+              <div className="tags">{list(project.tags).map((tag, n) => <span key={n}>{tag}</span>)}</div>
+              {href && <a className="button secondary exhibit-link" href={href} target="_blank" rel="noopener noreferrer">View project <span aria-hidden="true">↗</span></a>}
+            </div>
+            <div className="exhibit-visual">
+              <div className="exhibit-frame"><div className="frame-bar"><span><i/><i/><i/></span><span>SELECTED WORK / {String(i+1).padStart(2,'0')}</span><span>↗</span></div>
+                {src ? <img src={src} alt={project.title ? project.title + ' project preview' : 'Project preview'} width="1440" height="900" loading="lazy" decoding="async" /> : <div className="exhibit-placeholder" aria-hidden="true">D<span>/</span></div>}
+              </div>
+              <div className="exhibit-caption"><span>{project.title}</span><span>PROJECT ARCHIVE — {String(i+1).padStart(2,'0')}</span></div>
             </div>
           </article>
         })}</div>
         {!shown.length && <div className="empty-state"><p>{loadState === 'loading' ? 'Loading selected work…' : 'Explore my repositories for more of my work.'}</p><a className="text-link" href={github}>View GitHub ↗</a></div>}
       </section>
       <section id="about" className="section shell">
-        <SectionHeading index="02" label="About me" title={about.title || 'A little about me.'} />
+        <SectionHeading index="02" label="About me" title="Behind the interface." />
         <div className="about-grid"><div className="portrait">{portrait ? <img src={portrait} alt={name + ', ' + title} width="720" height="820" loading="lazy" decoding="async" /> : <span aria-hidden="true">D.</span>}<div className="portrait-label">{name} <span>{title}</span></div></div>
           <div className="about-copy"><h3>{about.subtitle || 'Design-minded. Detail-oriented.'}</h3>{aboutParagraphs.length ? aboutParagraphs.map((p, i) => <p key={i}>{p}</p>) : <p>I enjoy creating clean, functional interfaces and turning ideas into engaging experiences on the web.</p>}
           {safeLink(about.ctaLink) && about.cta ? <a className="button secondary" href={safeLink(about.ctaLink)}>{about.cta} ↗</a> : <a className="button secondary" href="#contact">Let's connect ↗</a>}</div></div>
@@ -187,7 +199,7 @@ export default function App() {
         <div className="testimonial-grid">{list(testimonials.testimonialsList).map((item, i) => <figure className="quote-card" key={item._key || i}><span className="quote-mark" aria-hidden="true">“</span><blockquote>{item.quote}</blockquote><figcaption><strong>{item.author}</strong><span>{[item.role, item.company].filter(Boolean).join(' · ')}</span></figcaption></figure>)}</div>
       </section>}
       <section id="contact" className="section shell contact-section">
-        <SectionHeading index={list(testimonials.testimonialsList).length ? '05' : '04'} label="Get in touch" title={contact.title || "Let's build something."} description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
+        <SectionHeading index={list(testimonials.testimonialsList).length ? '05' : '04'} label="Get in touch" title="Let’s make it matter." description={contact.description || 'Have a project in mind? I would love to hear about it.'} />
         <div className="contact-grid"><div className="contact-info"><h3>Start a conversation.</h3><p>Connect with me online or send a message.</p><Links items={contactLinks.length ? contactLinks : [{ name: 'GitHub', link: github }]} /></div><ContactForm endpoint={contact.formspreeEndpoint} /></div>
       </section>
     </main>

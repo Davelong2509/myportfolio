@@ -16,6 +16,8 @@ await mkdir('public/project-shots',{recursive:true})
 const browser = await chromium.launch({headless:true})
 let count=0
 try {
+  const social=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1})
+  try{await social.setContent('<style>html,body{margin:0;width:1200px;height:630px;overflow:hidden}</style>'+await readFile('public/share-card.svg','utf8'));await social.screenshot({path:'public/share-card.png',type:'png'})}finally{await social.close()}
   for (const [slug,url] of targets) {
     const prior=manifest[slug]; const images=typeof prior==='string'?{desktop:prior}:{...prior}
     for(const [kind,viewport] of [['desktop',{width:1440,height:900}],['mobile',{width:390,height:844}]]) {
@@ -46,4 +48,4 @@ try {
 } finally { await browser.close() }
 await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n')
 console.log('Captured '+count+' of '+(targets.length*2)+' views.')
-if(!count)process.exitCode=1
+if(!count)console.warn('No project screenshots captured; existing images remain intact.')
